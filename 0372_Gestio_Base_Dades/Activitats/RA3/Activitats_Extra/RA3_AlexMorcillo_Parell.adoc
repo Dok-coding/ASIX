@@ -1,0 +1,53 @@
+include::/dades/docs-site/docs/modules/ROOT/RA3/Header.adoc[]
+
+== Ordinador Parells
+
+=== Enunciat
+
+[discrete]
+=== Crear una base de dades on es puguin emmagatzemar els fitxers pdf's i tenir-los classificats.
+
+[,TEXT]
+----
+Es disposen de fitxers en format pdf, que poden ser llibres, apunts o revistes.
+
+Es vol ordenar aquests fitxers per la seva temàtica, tenint en compte que un fitxer pot ser de diferents temes.
+----
+
+
+=== Model ER
+
+image::OrdinadorsParells.png[]
+
+=== SQL
+[,sql]
+----
+include::/dades/docs-site/docs/modules/ROOT/RA3/images/dump-OrdinadorsParells-202611131724.sql[]
+----
+
+
+
+== Intent 2(a casa).
+
+=== Enunciat
+
+[discrete]
+=== Crear una base de dades on es puguin emmagatzemar els fitxers pdf's i tenir-los classificats.
+
+[,TEXT]
+----
+Es disposen de fitxers en format pdf, que poden ser llibres, apunts o revistes.
+
+Es vol ordenar aquests fitxers per la seva temàtica, tenint en compte que un fitxer pot ser de diferents temes.
+----
+
+
+=== Model ER
+
+image::OrdinadorsParellsIntent2.png[]
+
+=== SQL
+[,sql]
+----
+include::/dades/docs-site/docs/modules/ROOT/RA3/images/Intent2Ordinadors.sql[]
+----

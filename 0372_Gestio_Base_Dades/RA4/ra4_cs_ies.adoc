@@ -1,0 +1,11 @@
+=== Base de dades `ies`
+==== Mostrar el dni dels alumnes de pla 'DAI'
+==== Mostrar la descripció dels crèdits de 'DAI'
+==== Mostrar el 5 primers nom de tutors ordenats alfabeticament de forma ascendent
+==== Mostrar dels 7 primers nom d'alumnes ordenats de forma descendent, els 5 últims
+==== Mostrar el codi dels plans, que en la seva descripció tinguin "sistemes"
+
+==== Mostra el DNI, el nom, el codi de pla, el curs i el grup de tots els alumnes de `alumnes`, ordenats pel nom.
+==== Mostra el codi i la descripció de tots els plans formatius de `plans`.
+==== Mostra el codi de crèdit, el codi de pla i la descripció dels crèdits de `credits`, ordenats per pla i codi de crèdit.
+==== Mostra les files de `notes` que tenen la nota pendent d'informar (`nota` és `NULL`).

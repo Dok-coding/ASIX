@@ -1,0 +1,62 @@
+= {cicle} : {subtitle}
+:author: Julian Garcia <julian.garcia@iescarlesvallbona.cat>
+:cicle: 0372-Gestió de bases de dades
+:subtitle: Apunts
+:organization: Institut Carles Vallbona
+:pdf-theme: 0372.yml
+:revnumber: 1.0
+:revdate: 6/03/2026
+:doctype: book
+:toc: right
+:toclevels: 3
+:toc-title: Índex
+:sectnums:
+:source-highlighter: rouge
+:rouge-style: igorpro
+:icons: font
+:imagesdir: ../images
+:!chapter-signifier:
+:table-caption!: 
+:figure-caption: Figura
+:encoding: utf-8
+:experimental:
+
+== Titol 1
+
+aaa
+
+== Titol 2
+
+nnn
+
+=== subtitol 2
+
+mmmm
+
+== Titol 3
+ 
+=== Diagrama
+[mermaid.target-er1]
+----
+erDiagram
+    CUSTOMER ||--o{ ORDER : places
+    CUSTOMER {
+        string name 
+        string custNumber
+        string sector
+    }
+    ORDER ||--|{ LINE-ITEM : contains
+    ORDER {
+        int orderNumber
+        string deliveryAddress
+    }
+    LINE-ITEM {
+        string productCode
+        int quantity
+        float pricePerUnit
+    }
+
+----
+
+Podem fer servir {|o i anomenar claus amb UK PK FK
+

@@ -1,0 +1,6 @@
+=== Base de dades `northwind`
+==== Mostra el nom, el preu unitari i les unitats en estoc dels productes actius de `Products` (`Discontinued = 0`), ordenats pel preu de major a menor.
+==== Mostra la companyia, la ciutat i el país de tots els clients de `Customers`, ordenats primer per país i després per companyia.
+==== Mostra l'identificador, la data i el país de destinació de les comandes de `Orders` que encara no tenen data d'enviament.
+==== Mostra el nom, el cognom, el càrrec i la data de contractació dels empleats de `Employees`, ordenats per data de contractació.
+

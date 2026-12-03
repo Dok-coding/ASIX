@@ -1,0 +1,811 @@
+
+
+Apunts de Classe Mastery: Gestió de Bases de Dades (RA1 i RA2)
+
+1. Block 1: RA1. Reconeix els elements de les bases de dades analitzant les seves funcions i valorant la utilitat dels sistemes gestors.
+
+1.1. Fonaments de la Informació i Cicle de Vida del Disseny
+
+En qualsevol organització moderna, la necessitat de guardar, recuperar, modificar, compartir i protegir la informació de manera eficient constitueix un pilar estratègic fonamental. Operacions quotidianes com realitzar una compra per Internet, extreure diners d'un caixer automàtic, consultar qualificacions acadèmiques o gestionar reserves requereixen un substrat de dades minuciosament estructurat. Una base de dades no s'ha de concebre com una mera col·lecció de taules, sinó com una representació organitzada i fidel d'una parcel·la del món real que hom desitja informatitzar. La transcendència estratègica de transformar la realitat en models informàtics robustos radica en la capacitat de garantir que aquesta representació sigui correcta, coherent, accessible per a diferents perfils d'usuari i persistent en el temps.
+
+Per tal de construir sistemes d'informació de qualitat, cal establir una distinció conceptual rigorosa entre tres termes sovint confosos: Dada, Informació i Metadada. Una dada aïllada manca de sentit sense un context semàntic que la interpreti; és la informació la que proporciona significat utilitzable per a la presa de decisions, mentre que les metadades actuen com el catàleg estructural que descriu i governa les dades mateixes.
+
+Concepte	Definició	Exemple d'Aplicació
+Dada	Representació informàtica i formalitzada d'una informació, sense un context explícit d'interpretació.	Una fila d'una taula amb els valors: Marc, 0372, 5.8, Aprovat.
+Informació	Conjunt de dades processades que aporten coneixement amb significat directament comprensible per a una persona o organització.	"L'alumne Marc ha aprovat el mòdul de Gestió de Bases de Dades (codi 0372) amb una nota de 5.8."
+Metadada	Dada d'alt nivell que descriu la naturalesa, estructura, restriccions i format d'altres dades.	El nom de la taula alumne, el tipus de dada VARCHAR(50), la mida màxima o la definició de la clau primària.
+
+El procés de modelatge requereix operar a través del concepte dels "Tres Mons":
+
+1. Món Real: La realitat física o administrativa que es pretén informatitzar (per exemple, un institut d'educació secundària, un hospital o una biblioteca).
+2. Món Conceptual: L'esquema mental i abstracte resultant d'analitzar el món real. En aquesta fase se seleccionen els elements rellevants, les propietats d'interès i les relacions que els unifiquen, ometent detalls irrelevants.
+3. Món de les Representacions: La traducció formalitzada del model conceptual a estructures de dades de baix nivell que l'ordinador pot processar (taules, registres, camps, claus, índexs i fitxers).
+
+Un mateix món real pot donar lloc a múltiples models conceptuals segons l'objectiu del sistema. Per exemple, una biblioteca pot modelar-se des de la perspectiva de la gestió de préstecs a usuaris, des del punt de vista de la selecció i compra de fons bibliogràfics a editorials, des de l'anàlisi estadística de lectura o des de l'organització d'espais físics i aforament.
+
+Per tal d'articular correctament la transició des del món real fins a la implementació física, la metodologia d'Enginyeria de Programari subdivideix el procés en tres fases de disseny clarament diferenciades:
+
+Nivell de Disseny	Pregunta a la qual respon	Exemple pràctic de sortida
+Disseny Conceptual	Quines entitats, propietats i relacions del món real ens interessen abstractament, sense cap restricció tecnològica?	Diagrama Entitat-Relació amb les entitats Alumne, Professor, Mòdul i Matrícula.
+Disseny Lògic	Com representem l'esquema conceptual adaptant-lo a les regles d'un model de dades concret (ex. relacional)?	Declaració de taules relacionals: alumne(id_alumne, nom), modul(codi, nom), matricula(id_alumne, codi_modul).
+Disseny Físic	Com s'emmagatzemen, s'organitzen i s'optimitzen les dades en els dispositius d'emmagatzematge secundari?	Definició d'índexs B-Tree sobre el camp dni, particionament de taules per curs acadèmic i selecció del motor d'emmagatzematge (InnoDB).
+
+La separació rigorosa entre les fases de disseny és la clau de volta que garanteix la independència de les dades i el manteniment del sistema al llarg del seu cicle de vida, connectant l'anàlisi de requeriments amb la definició atòmica dels elements bàsics que componen una base de dades.
+
+1.2. Elements Bàsics, Estructures i Mecanismes d'Emmagatzematge
+
+La definició precisa i unívoca dels components atòmics de dades —entitats, atributs, dominis i claus— constitueix una condició sine qua non per assegurar la integritat i la coherència lògica de qualsevol sistema d'emmagatzematge.
+
+Dins del modelat conceptual i lògic, s'han de diferenciar clarament les parelles de conceptes següents:
+
+* Entitat Tipus vs. Entitat Instància: Una entitat tipus constitueix l'abstracció o classe general que defineix un conjunt d'objectes amb les mateixes característiques (per exemple, ALUMNE). Una entitat instància és la concreció individualitzada i única d'aquesta entitat (per exemple, l'alumna concreta amb DNI 12345678A).
+* Atribut vs. Valor: Un atribut és una propietat o característica que descriu una entitat tipus (per exemple, nom, email, data_naixement). Un valor és el contingut concret que pren un atribut per a una instància determinada (per exemple, Nom = 'Laia').
+* Tipus de Dada vs. Domini: El tipus de dada és la categoria programàtica general i el conjunt d'operacions admeses (per exemple, Enter, Decimal, Text, Data). El domini és el conjunt restringit de valors vàlids i lícits que un atribut pot prendre realment en el context del negoci.
+
+A continuació se sintetitza la definició de dominis i la nula-bilitat dels atributs clau, en fidelitat als requeriments del domini docent:
+
+Atribut	Tipus de Dada	Domini	Admet Nul (NULL)?	Justificació
+dni	Text	Format de document identificatiu vàlid; únic si s'utilitza com a clau.	No (si actua com a clau)	Ha d'identificar de manera unívoca i inqüestionable la instància.
+nom	Text	Cadena d'entre 1 i 100 caràcters alfabètics.	No	És un atribut d'identificació nominal obligatori per a qualsevol entitat.
+data_naixement	Data	Data realista de naixement (no futura).	No / Sí (segons negoci)	Requerit per a la gestió administrativa de l'expedient de l'alumne.
+edat	Enter	Valor après en el rang tancat de 0 a 120.	Sí / No	Depèn de la necessitat de negoci de registrar l'edat en la inscripció.
+nota_final	Decimal	Nombre real comprès en l'interval de 0.0 a 10.0.	Sí	Admet nul si l'alumne està matriculat però encara no ha estat avaluat.
+email	Text	Cadena amb format d'adreça electrònica vàlida (usuari@domini).	No / Sí	Podria requerir-se de forma obligatòria o permetre's l'absència si no en té.
+estat_matricula	Text	Conjunt discret de valors: {'activa', 'anul·lada', 'finalitzada'}.	No	Requerit per determinar l'estat administratiu actual del registre.
+telefon	Text	Cadena de caràcters numèrics amb format telefònic admès.	Sí	No tots els usuaris disposen o volen facilitar un telèfon de contacte.
+
+El Valor Nul (NULL) representa formalment l'absència de valor o la desconexió d'informació (desconegut, no aplicable o no proporcionat). Cal emfasitzar des d'una perspectiva acadèmica que NULL no és en cap cas equivalent al valor numèric zero (0), a una cadena de text buida ('') o a un espai en blanc (' '). Per exemple:
+
+* telefon = NULL: Es desconeix el telèfon de l'usuari o no en disposa.
+* telefon = '': S'ha emmagatzemat explícitament una cadena de longitud zero.
+* faltes = 0: Es té la certesa absoluta que l'alumne té zero faltes d'assistència.
+* faltes = NULL: Es desconeix el nombre de faltes d'assistència de l'alumne.
+
+Atès que la funció primordial de les claus primàries és la identificació unívoca i inequívoca de cada registre d'una taula, els atributs que formen part d'una clau no han d'admetre en cap cas valors nuls, ja que la presència d'un NULL impediria la identificació del registre i violaria la integritat de la base de dades.
+
+La representació de les dades es manifesta lògicament en taules i físicament en arxius del sistema operatiu, existint una equivalència directa entre el món relacional i el món dels fitxers tradicionals:
+
+NIVELL LÒGIC (Relacional)   <--->   NIVELL FÍSIC (Fitxers Tradicionals)
+-------------------------           -----------------------------------
+Taula                               Fitxer de dades
+Fila / Tupla                        Registre (Record)
+Columna / Atribut                   Camp (Field)
+Cel·la                              Valor de camp
+
+
+L'organització física dels fitxers condiciona directament el rendiment de les operacions d'E/S (Entrada/Sortida). Les organitzacions de fitxers i els tipus d'accés es classifiquen de la següent manera:
+
+Organització	Descripció Operativa	Avantatges	Inconvenients
+Seqüencial	Els registres s'emmagatzemen un darrere l'altre en ordre consecutiu d'arribada o de clau.	Extremadament senzilla; eficiència màxima per a lectures completes massives.	Molt lenta per a cerques puntuals (requereix cerca lineal d'ordre \mathcal{O}(n)).
+Directa	Els registres s'emmagatzemen en posicions calculades directament mitjançant operacions matemàtiques.	Accés immediat (\mathcal{O}(1)) si es coneix la posició física o la clau exacta.	Requereix gestió complexa de l'espai, possible dispersió i tractament de col·lisions.
+Indexada	Combina l'arxiu de dades amb una estructura auxiliar de cerques anomenada índex.	Accelera enormement les consultes puntuals i l'ordenació de dades.	L'índex consumeix espai addicional en disc i penalitza lleugerament les escriptures.
+
+Pel que fa a les modalitats d'accés a les dades, es distingeixen quatre tipus fonamentals:
+
+* SP (Seqüencial per Posició): Cerca o lectura de registres recorrent seqüencialment les posicions físiques de l'arxiu (p. ex., llegir tot un fitxer d'inici a fi).
+* DP (Directe per Posició): Accés immediat a un registre especificant el seu desplaçament o posició absoluta en disc (p. ex., anar directament al registre número 45).
+* SV (Seqüencial per Valor): Recorregut organitzat de registres seguint l'ordre lògic establert per un valor o camp concret (p. ex., llistar alumnes ordenats alfabèticament per cognom).
+* DV (Directe per Valor): Cerca immediata d'un registre mitjançant la localització exacta del seu valor identificador (p. ex., cercar l'alumne amb el DNI 44556677N).
+
+Pel que fa als sistemes lògics d'emmagatzematge, destaquen les següents estructures:
+
+1. Fitxer Pla (Flat File): Emmagatzematge de dades sense relacions complexes inter-fitxer, utilitzant delimitadors (CSV, TSV) o amplada de camp fixa.
+2. Piles o Fitxers no Ordenats (Heap Files): Els registres s'afegeixen directament al final de l'arxiu sense cap ordre preestablert. La inserció és altament eficient (\mathcal{O}(1)), però les cerques requereixen inspeccionar tot el fitxer.
+3. Hashing: Aplica una funció matemàtica hash sobre el valor d'una clau per determinar directament el cub o l'adreça física d'emmagatzematge. La funció típica d'assignació ve donada per: H(\text{clau}) = \text{clau} \pmod{\text{nombre\_de\_cubs}} Proporciona cerques d'alt rendiment per a coincidències exactes, però resulta ineficaç per a consultes per rangs.
+4. Índexs: Estructures de dades auxiliars (freqüentment arbres B/B+) que relacionen claus de cerca amb les posicions físiques dels registres. Es classifiquen en:
+  * Dens: Posseeix una entrada d'índex per a cada registre de la taula.
+  * No dens: Conté entrades d'índex només per a alguns registres o pàgines de disc.
+  * Primari: Definit sobre la clau d'ordenació principal de l'arxiu.
+  * Secundari: Construït sobre un camp alternatiu no d'ordenació (p. ex., cerca per ciutat).
+  * Multinivell: Índexs anidats estructurats en capes per reduir els accessos a disc quan la mida de l'índex és molt elevada.
+5. Cadenes d'Apuntadors: Connecten registres de forma lògica mitjançant adreces físiques o punters (relacions pare-fill), utilitzats intensivament en arquitectures prerelacionals.
+
+A continuació, es resol l'exercici pràctic d'avaluació de selecció d'estructures segons el cas d'ús:
+
+---------------------------------------------------------------------------------------------------------
+CAS D'ÚS PRÀCTIC                             ESTRUCTURA TRIADA           JUSTIFICACIÓ ESTRATÈGICA
+---------------------------------------------------------------------------------------------------------
+1. Arxiu de configuració d'una aplicació    Fitxer Pla (.ini / .yaml)   Volum reduït (20 línies), accés
+   de 20 línies de text.                                                 monousuari, no requereix SQL ni
+                                                                         concurrència complexa.
+
+2. Cerca d'un alumne per DNI entre           Índex o Hashing sobre DNI   Cal optimitzar cerques directes per
+   20.000 registres.                                                     valor (DV). Evita la cerca 
+                                                                         seqüencial costosa.
+
+3. Exportació mensual de factures cap a      Fitxer Pla (CSV / TSV)     Format estàndard d'intercanvi de 
+   un sistema comptable extern.                                          dades; alta interoperabilitat entre
+                                                                         plataformes heterogènies.
+
+4. Aplicació web transaccional amb 500       SGBD Relacional Complet     Garanteix propietats ACID, gestió
+   usuaris modificant comandes alhora.                                   de concurrència, integritat 
+                                                                         referencial i seguretat multiusuari.
+
+5. Registre de logs d'auditoria d'accés     Pila (Heap File / Append-  Inserció ràpida al final sense
+   que només afegeix dades al final.         Only File)                  sobrecost de reordenació o 
+                                                                         manteniment d'índexs en temps real.
+---------------------------------------------------------------------------------------------------------
+
+
+Les severes llimitacions dels fitxers tradicionals —com la corrupció per accessos simultanis, la proliferació de dades duplicades no sincronitzades i el col·lapse del manteniment— van accentuar històricament els punts de fallada dels sistemes aïllats, impulsant la necessitat imperiosa de desenvolupar els Sistemes Gestors de Bases de Dades (SGBD).
+
+1.3. Evolució Tecnològica: De Fitxers Tradicionals a SGBD
+
+La transició històrica des de l'emmagatzematge aïllat en fitxers tradicionals cap a la gestió centralitzada mitjançant SGBD representa un dels avenços més crítics en l'enginyeria de programari. Durant les primeres dècades de la informàtica, cada aplicació desenvolupava la seva pròpia estructura de fitxers i la seva lògica d'accés. Aquest model va generar ràpidament un col·lapse operatiu en les organitzacions a causa de la proliferació d'inconsistències i la impossibilitat de mantenir un control rigorós sobre el patrimoni de dades.
+
+L'avaluació dels problemes clàssics dels fitxers i la resposta tecnològica ofertada pels SGBD es resumeix en la següent taula comparativa:
+
+Problema amb Fitxers Tradicionals	Solució Proporcionada pel SGBD
+Redundància de Dades: Les mateixes dades es troben duplicades en diferents fitxers d'aplicacions independents.	Control Centralitzat de la Redundància: Emmagatzematge únic o coordinat lògicament; si existeix redundància física, el SGBD la gestiona de forma transparent.
+Inconsistència de Dades: Les còpies duplicades de la mateixa dada acaben tenint valors diferents i contradictoris.	Garantia de Coherència: L'actualització d'una dada es propaga o es valida globalment garantint un estat únic i vàlid.
+Aïllament de Dades: Dades disperses en fitxers de formats heterogenis i inaccessibles entre sistemes.	Model de Dades Integrat: Creació d'esquemes relacionals on les taules estan vinculades semànticament mitjançant claus foranes.
+Dificultat en Consultes Noves: Qualsevol nova necessitat d'informació exigeix programar un nou script o aplicació des de zero.	Llenguatges de Consulta d'Alt Nivell (SQL): Permet realitzar consultes no predefinides (ad-hoc) directament sobre el motor de dades.
+Manca d'Integritat: Les regles de validació s'han de codificar manualment dins de cada programa d'aplicació.	Restriccions d'Integritat Declaratives: El SGBD imposa restriccions de domini, de clau i referencials directament en el motor de dades.
+Accés Concurrent Insegur: Si dos usuaris escriuen simultàniament al mateix fitxer, es produeix la corrupció o sobreescriptura de dades.	Gestió Avançada de Concurrència: Ús de mecàniques de bloqueig i nivells d'aïllament transaccional que impedeixen interferències.
+Manca de Seguretat: Els permisos d'accés estan limitats a la granularitat del sistema de fitxers del sistema operatiu.	Seguretat Granular: Control d'accés basat en rols i privilegis a nivell de taula, columna, fila o vista.
+
+Per tal d'il·lustrar pràcticament la resolució d'aquests problemes, analitzem l'activitat de detecció de redundàncies entre dos fitxers tradicionals suposats:
+
+Fitxer 1: alumnes.csv
+
+id_alumne,nom,email,modul,professor
+1,Laia,laia@example.net,Bases de dades,Marta Soler
+2,Marc,marc@example.net,Bases de dades,Marta Soler
+3,Nora,nora@example.net,Sistemes operatius,Jordi Roca
+
+
+Fitxer 2: notes.csv
+
+id_alumne,nom,email,modul,nota
+1,Laia,laia@example.net,Bases de dades,8.5
+2,Marc,marc@example.net,Bases de dades,6.2
+3,Nora,nora@example.net,Sistemes operatius,7.1
+
+
+Avaluació de la problemàtica:
+
+1. Dades repetides: Els camps nom, email i modul es troben duplicats a tots dos fitxers.
+2. Risc d'inconsistència: Si l'alumna Laia sol·licita actualitzar el seu correu a laia@nova-adreca.cat i la modificació s'executa únicament a alumnes.csv, el fitxer notes.csv conservaria el correu antic, generant una inconsistència greu.
+3. Proposta de taules relacionals equivalents (normalitzades):
+
+alumne(id_alumne, nom, email)
+professor(id_professor, nom)
+modul(codi_modul, nom, id_professor)
+matricula(id_alumne, codi_modul, nota)
+
+
+Es defineix formalment una Base de Dades com un conjunt estructurat de dades interrelacionades que representa un domini del món real i que pot ser compartit de forma simultània per diferents usuaris i aplicacions. Per la seva banda, un Sistema de Bases de Dades és l'ecosistema complet format per la base de dades, el SGBD, el programari d'aplicació, el maquinari, els procediments i els usuaris.
+
+Malgrat els nombrosos avantatges dels SGBD relacionals, no cal utilitzar una base de dades relacional complexa quan concorren les següents circumstàncies:
+
+* El volum de dades és extremadament reduït.
+* No existeixen relacions lògiques entre les dades.
+* Només una única aplicació o procés llegeix i escriu dades de forma aïllada.
+* No es requereixen consultes complexes ni transaccions ACID.
+* Exemples d'ús legítim de fitxers simples: fitxers del sistema operatiu com /etc/hosts, fitxers de configuració d'aplicacions (.ini, .yaml, .json), o fitxers de registres d'activitat (logs) append-only.
+
+Les funcionalitats clau d'un SGBD inclouen:
+
+1. Consultes no predefinides (SQL): Capacitat d'executar consultes ad-hoc immediates.
+
+SELECT nom, email 
+FROM alumne 
+WHERE email LIKE '%@example.net';
+
+
+1. Independència física i lògica: Aïllament entre la capçalera de l'aplicació i l'estructura interna de disc o taules.
+2. Control de redundància i restriccions d'integritat: Imposició automatitzada de la integritat de Domini, Clau Primària, Clau Forana, No Nul (NOT NULL) i Únic (UNIQUE).
+3. Gestió de transaccions: Coordinació de blocs d'instruccions atòmiques:
+
+BEGIN;
+UPDATE compte SET saldo = saldo - 100 WHERE id_compte = 1;
+UPDATE compte SET saldo = saldo + 100 WHERE id_compte = 2;
+COMMIT; -- Confirmació definitiva. En cas d'error s'executa ROLLBACK;
+
+
+1. Concurrència i Seguretat: Administració de bloquejos i assignació granular de privilegis:
+
+GRANT SELECT ON alumne TO professor_consulta;
+REVOKE DELETE ON alumne FROM professor_consulta;
+
+
+Aquestes operacions estan regides per les Propietats ACID, fonamentals per garantir la fiabilitat transaccional:
+
+* Atomicitat (Atomicity): La transacció s'executa completament o no s'executa en absolut (tot o res).
+* Consistència (Consistency): La transacció només pot dur la base de dades d'un estat vàlid a un altre estat vàlid, complint totes les restriccions d'integritat.
+* Aïllament (Isolation): L'execució de transaccions concurrents produeix el mateix resultat que si s'executessin de forma seqüencial.
+* Durabilitat (Durability): Un cop confirmada una transacció (COMMIT), els seus canvis són permanents i persisteixen fins i tot davant d'una fallada catastròfica del sistema.
+
+Els llenguatges de bases de dades se subdivideixen en cinc categories fonamentals:
+
+Categoria	Nom Complet	Funció Principal	Comandes d'Exemple
+DDL	Data Definition Language	Definir, modificar i estructurar els esquemes de la BD.	CREATE, ALTER, DROP, TRUNCATE
+DML	Data Manipulation Language	Inserir, actualitzar i suprimir dades de les taules.	INSERT, UPDATE, DELETE
+DQL	Data Query Language	Consultar i extreure informació de les taules.	SELECT
+DCL	Data Control Language	Administrar permisos i seguretat dels usuaris.	GRANT, REVOKE
+TCL	Transaction Control Language	Gestionar l'execució i reversió de transaccions.	COMMIT, ROLLBACK, SAVEPOINT
+
+Els usuaris que interactuen amb un SGBD es classifiquen en quatre perfils:
+
+* Usuari Final o Extern: Interacciona amb el sistema mitjançant aplicacions terminals o interfícies visuals (p. ex., un usuari en un caixer automàtic).
+* Usuari Sofisticat: Realitza consultes directes d'alta complexitat utilitzant eines de processament de SQL (p. ex., analistes de dades).
+* Programador d'Aplicacions: Desenvolupa programari de negoci que es connecta al SGBD mitjançant APIs o controladors de dades.
+* Administrador de Bases de Dades (DBA): Màxim responsable de la gestió integral del SGBD.
+
+Les funcions principals del DBA inclouen:
+
+* Crear i modificar els esquemes lògics i físics de la base de dades.
+* Definir usuaris, rols, privilegis i polítiques d'accés a les dades.
+* Planificar, executar i validar la política de còpies de seguretat (backup).
+* Recuperar el sistema davant d'incidències, corrupcions o fallades de maquinari.
+* Monitorar el rendiment, optimitzar consultes (tuning) i gestionar l'espai en disc.
+* Definir estructures físiques (índexs, particions, espais de taules).
+* Garantir la integritat, seguretat i compliment de les normatives de protecció de dades.
+
+El paper del SGBD com a motor centralitzat d'execució requereix una arquitectura interna altament modularitzada per coordinar el processament eficient de dades.
+
+1.4. Arquitectura, Components i Classificació dels SGBD
+
+L'eficiència en el tractament massiu de dades i la seguretat en l'accés s'aconsegueixen mitjançant la divisió del SGBD en mòduls funcionals especialitzats i l'establiment de diferents nivells d'abstracció.
+
+                           +----------------------------------+
+                           |      Usuaris i Aplicacions       |
+                           +----------------------------------+
+                                            |
+                                            v
+                           +----------------------------------+
+                           |     Processador de Consultes     |
+                           +----------------------------------+
+                             /                              \
+                            /                                \
+                           v                                  v
+            +-----------------------------+    +-----------------------------+
+            |        Intèrpret DDL        |    |  Compilador/Optimitzador DML|
+            +-----------------------------+    +-----------------------------+
+                           |                                  |
+                           v                                  v
+            +-----------------------------+    +-----------------------------+
+            |     Diccionari de Dades     |    |      Motor d'Execució       |
+            +-----------------------------+    +-----------------------------+
+                           ^                                  |
+                           |                                  v
+            +----------------------------------------------------------------+
+            |                    Gestor d'Emmagatzematge                     |
+            | (Arxius, Buffer, Transaccions, Autoritzacions/Integritat)      |
+            +----------------------------------------------------------------+
+                                            |
+                                            v
+                           +----------------------------------+
+                           |      Fitxers i Índexs Físics     |
+                           +----------------------------------+
+
+
+Els Components Funcionals d'un SGBD se subdivideixen en dos grans blocs:
+
+1. Processador de Consultes:
+  * Intèrpret DDL: Transforma comandes de definició d'estructures (CREATE, ALTER) en instruccions executables i actualitza el diccionari de dades.
+  * Compilador DML: Tradueix consultes expressades en llenguatges de l'estil SQL a plans d'operacions d'alt nivell en àlgebra relacional.
+  * Optimitzador de Consultes: Avalua múltiples estratègies equivalents d'execució i selecciona la de menor cost computacional en funció de les estadístiques del sistema.
+  * Motor d'Execució: Executa el pla seleccionat realitzant crides al gestor d'emmagatzematge.
+2. Gestor d'Emmagatzematge:
+  * Gestor d'Arxius: Controla l'assignació d'espai en disc i les estructures de fitxers subjacents.
+  * Gestor de Memòria Intermèdia (Buffer Manager): Administra la memòria RAM del sistema, decidint quines pàgines de dades s'han de mantenir en memòria per reduir accessos físics a disc.
+  * Gestor de Transaccions: Garanteix que l'estat de la BD romangui consistent malgrat errors o fallades, aplicant bloquejos i gestionant el diari de transaccions (log).
+  * Gestor d'Autoritzacions i Integritat: Verifica el compliment dels permisos d'usuari i valida les restriccions d'integritat.
+
+El Diccionari de Dades (o metadades) és el repositori central on el SGBD emmagatzema la informació estructural sobre la base de dades (esquemes, taules, columnes, tipus de dades, claus, restriccions, vistes, usuaris i privilegis).
+
+Maneres de consultar el diccionari de dades segons el motor emprat:
+
+* SQLite:
+
+.schema
+PRAGMA table_info(alumne);
+
+
+Exemple pràctic d'execució en SQLite:
+
+CREATE TABLE alumne (
+    id_alumne INTEGER PRIMARY KEY,
+    nom TEXT NOT NULL,
+    email TEXT UNIQUE
+);
+PRAGMA table_info(alumne);
+
+
+Metadades retornades: Llista les columnes (cid), el nom (name), el tipus de dada (type), si admet valors nuls (notnull), el valor per defecte (dflt_value) i si forma part de la clau primària (pk).
+
+* MariaDB / MySQL:
+
+SELECT table_name, table_type, engine 
+FROM information_schema.tables 
+WHERE table_schema = 'nom_base_dades';
+
+
+* PostgreSQL:
+
+SELECT table_name 
+FROM information_schema.tables 
+WHERE table_schema = 'public';
+
+
+* Oracle Database:
+
+SELECT owner, object_name, object_type 
+FROM all_objects;
+
+
+L'Arquitectura ANSI/X3/SPARC proposa un model estructurat en tres nivells d'abstracció per garantir la independència de les dades:
+
++-----------------------+  +-----------------------+  +-----------------------+
+|  Esquema Extern A     |  |  Esquema Extern B     |  |  Esquema Extern C     |
+| (Vista Professorat)   |  | (Vista Secretaria)    |  | (Vista Alumnat)       |
++-----------------------+  +-----------------------+  +-----------------------+
+            \                          |                          /
+             \                         |                         /
+              v                        v                        v
++-----------------------------------------------------------------------------+
+|                          ESQUEMA CONCEPTUAL GLOBAL                          |
+|             (Entitats Globals, Atributs, Relacions, Restriccions)           |
++-----------------------------------------------------------------------------+
+                                       |
+                                       v
++-----------------------------------------------------------------------------+
+|                          ESQUEMA INTERN O FÍSIC                             |
+|             (Organització de Fitxers, Índexs B-Tree, Pàgines, Disc)         |
++-----------------------------------------------------------------------------+
+                                       |
+                                       v
++-----------------------------------------------------------------------------+
+|                           EMMAGATZEMATGE FÍSIC                              |
++-----------------------------------------------------------------------------+
+
+
+1. Nivell Extern (Esquemes Externs o Vistes): Descriu la visió parcial de les dades adaptada a les necessitats d'usuaris o aplicacions específiques. Oculta la resta de la base de dades per motius de seguretat o simplicitat.
+2. Nivell Conceptual (Esquema Conceptual Global): Descriu l'estructura lògica completa de tota la base de dades per a tota l'organització (entitats, atributs, relacions i restriccions).
+3. Nivell Intern (Esquema Intern o Físic): Descriu la representació i organització física d'emmagatzematge de les dades en disc (índexs, formats de registre, estructures de blocs, rutes d'accés).
+
+El seu avantatge principal és la preservació de la independència física (modificar l'organització interna sense alterar l'esquema conceptual) i la independència lògica (modificar l'esquema conceptual sense alterar les vistes externes existents).
+
+Comparativa exhaustiva dels principals Models de Dades:
+
+Model	Estructura	Punt Fort	Limitació Principal
+Jeràrquic	Arbre invertit (relació pare-fill 1:N).	Rendiment extrem en navegacions jeràrquiques predefinides.	Rigidesa estructural; incapaç de representar nativament relacions M:N.
+En Xarxa	Graf dirigit de registres i apuntadors (un fill pot tenir molts pares).	Més flexible que el jeràrquic per a relacions complexes.	Complexitat d'implementació i manteniment de les cadenes d'apuntadors.
+Relacional	Taules bidimensionals (tuples i columnes).	Simplicitat lògica, fonamentació matemàtica, estàndard SQL i alt control d'integritat.	Requereix operacions de composició (JOIN) que poden ser costoses en volums massius.
+Relacional amb Objectes	Taules relacionals ampliades amb tipus de dades complexos i mètodes.	Combina la potència de SQL amb l'extensibilitat d'objectes (encapsulació, herència).	Superior complexitat conceptual respecte al model relacional pur.
+Documental / XML / JSON	Col·lecció de documents semiestructurats.	Esquema flexible (schema-less); adaptació natural a formats JSON/XML d'APIs.	Menor control d'integritat referencial i redundància potencial.
+De Graf	Nodes (entitats), Arestes (relacions) i Propietats.	Optimització màxima per recórrer relacions i camins complexos en xarxes.	Ineficient per a operacions analítiques massives de caràcter tabular simple.
+
+Resolució de l'activitat de selecció de model per a casos pràctics:
+
+1. Directori d'usuaris amb estructura d'unitats i subunitats: Model Jeràrquic o LDAP, ja que la naturalesa de les dades reflecteix un arbre estricte d'unitats organitzatives.
+2. Aplicació de facturació amb clients, factures, línies i productes: Model Relacional, per la necessitat d'imposar integritat referencial rigorosa i transaccionalitat ACID.
+3. Xarxa social amb amistats i recomanacions: Model de Graf, ja que la prioritat és la velocitat de navegació per arestes de connexió entre nodes d'usuaris.
+4. Catàleg de productes on cada tipus té atributs completament diferents: Model Documental (JSON), per la seva capacitat de manejar estructures altament variables sense forçar columnes nules.
+5. Sistema històric antic basat en relacions pare-fill: Model Jeràrquic, compatible amb la codificació original de l'estructura.
+
+Segons la Ubicació i Arquitectura, les bases de dades es classifiquen en:
+
+* Centralitzades: Tota la base de dades s'executa en un únic ordinador o servidor central.
+* Client-Servidor: El servidor executa el SGBD i gestiona la BD, atenent les peticions d'un conjunt de clients remots.
+* Distribuïdes: La informació està emmagatzemada en diferents nodes de xarxa interconnectats.
+  * Sistemes Homogenis: Tots els nodes utilitzen el mateix motor de SGBD.
+  * Sistemes Heterogenis: Els nodes utilitzen diferents SGBD i programaris, requerint capes d'intermediació (middleware).
+
+Estratègies d'organització distribuïda:
+
+* Fragmentació: Dividir una relació en fragments d'emmagatzematge.
+  * Horitzontal: Selecciona tuples (files) segons un criteri (p. ex., alumnes per delegació territorial: Barcelona, Girona, Lleida, Tarragona).
+  * Vertical: Selecciona atributs (columnes) enviant diferents camps a diferents nodes.
+  * Mixta: Combinació simultània de fragmentació horitzontal i vertical.
+* Replicació: Guardar còpies idèntiques d'un fragment o de tota la base de dades en múltiples nodes.
+
+Transparències requerides en sistemes distribuïts:
+
+* D'ubicació: L'usuari ignora en quin node físic s'emmagatzemen les dades.
+* De replicació: L'usuari ignora si la dada està duplicada en altres nodes.
+* De fragmentació: L'usuari executa consultes sobre la taula lògica global sense saber com està subdividida.
+* De fallades: El sistema continua funcionant de forma transparent si un node cau.
+
+Segons la càrrega de treball, els SGBD es diferencien entre sistemes OLTP i OLAP:
+
+Criteri d'Avaluació	OLTP (Online Transaction Processing)	OLAP (Online Analytical Processing)
+Objectiu Principal	Gestió de les operacions diàries i transaccionals en temps real.	Anàlisi multidimensional de dades i suport a la presa de decisions.
+Tipus de Consultes	Operacions senzilles, curtes, d'alta freqüència i baix cost (INSERT, UPDATE).	Consultes complexes, massives, agregades i de llarga durada (SUM, AVG, GROUP BY).
+Estructura de Dades	Altament normalitzada (evita redundàncies).	Desnormalitzada o en esquema en estrella/sorra (optimitza lectura).
+Volum de Dades	Dades actuals i detallades de l'estat present.	Gran volum d'històric consolidat temporalment.
+Exemple d'Ús	Venda d'un bitllet de tren o inscripció d'un alumne.	Generació d'un informe de vendes trimestral comparatiu.
+
+La comprensió de les arquitectures dels SGBD i els seus mecanismes interns fonamenta la necessitat de dissenyar esquemes conceptuals rigorosos mitjançant el Model Entitat-Relació.
+
+2. Block 2: RA2. Dissenya models lògics normalitzats interpretant diagrames entitat-relació.
+
+2.1. Metodologia de Disseny i Model Entitat-Relació (ER)
+
+El disseny conceptual constitueix el pont vital entre els requeriments d'una organització i la seva estructuració formal en un sistema de base de dades. Un error comès en l'etapa conceptual es propaga a través del disseny lògic i físic, generant sistemes ineficients, inestables i incapacitats per reflectir la semàntica real del negoci.
+
+El procés de disseny s'inicia amb l'anàlisi rigorosa de l'enunciat o especificació de requeriments del problema real (com per exemple, el servei de préstec d'una biblioteca). La tècnica de lectura de requeriments exigeix extreure sistemàticament:
+
+* Substantius: Acostumen a identificar Entitats o Atributs (p. ex., Llibre, Soci, Préstec, Nom).
+* Verbs: Solen descriure Interrelacions o accions entre entitats (p. ex., "un soci realitza un préstec").
+* Adjectius / Adverbis: Defineixen restriccions de negoci o dominis d'atributs.
+
+Elements fonamentals del Model Entitat-Relació (ER):
+
+1. Entitats: Representació d'objectes o conceptes del món real amb existència pròpia.
+  * Entitats Fortes (o Regulars): Existeixen per si mateixes sense dependre d'altres entitats (p. ex., Llibre, Soci). Posseeixen atributs identificadors suficients (clau primària).
+  * Entitats Febles: La seva existència o identificació depèn directament d'una altra entitat anomenada entitat pare (p. ex., l'entitat Exemplar depèn de l'entitat Llibre).
+2. Atributs: Característiques o propietats que descriuen una entitat o una interrelació.
+  * Domini: Conjunt de valors vàlids.
+  * Tipus de dada: Format de representació.
+  * Valors nuls: Condició d'admetre o no l'absència de dada.
+  * Compostos: Atributs divisibles en sub-elements amb significat propi (p. ex., Adreça subdividida en Carrer, Número, Codi_Postal, Ciutat).
+  * Multivaluats: Atributs que poden contenir múltiples valors simultanis per a una mateixa instància (p. ex., Telèfons o Titulacions).
+  * Derivats: Atributs el valor dels quals es pot calcular a partir d'altres atributs existents (p. ex., l'atribut Edat calculat a partir de la Data_Naixement).
+3. Claus: Atributs que identifiquen instàncies d'una entitat.
+  * Superclau: Qualsevol conjunt d'un o més atributs que permet identificar unívocament una instància.
+  * Clau Candidata: Superclau mínima, és a dir, conjunt d'atributs identificadors dels quals no es pot eliminar cap atribut sense perdre la propietat d'identificació unívoca.
+  * Clau Primària (PK): La clau candidata seleccionada explícitament pel dissenyador per identificar de forma definitiva les instàncies de l'entitat.
+  * Clau Alternativa: Qualsevol clau candidata que no ha estat escollida com a clau primària.
+
+La correcta identificació dels elements atòmics de l'ER permet abordar com les entitats s'interrelacionen i imposen la semàntica del negoci.
+
+2.2. Interrelacions, Cardinalitats i Extensions ER
+
+Les interrelacions capturen la dinàmica del món real associant instàncies de diferents entitats segons les regles operacionals de l'organització.
+
+Una Interrelació és una associació lògica existent entre dues o més entitats. El Grau de la Relació ve determinat pel nombre d'entitats que hi participen:
+
+* Binàries: Associen dues entitats (el tipus més freqüent).
+* N-àries: Associen simultàniament tres o més entitats (p. ex., Professor, Mòdul i Aula).
+* Recursives o Reflexives: Associen instàncies d'una mateixa entitat entre si (p. ex., un Empleat supervisa altres Empleats).
+
+La Cardinalitat expressa les restriccions quantitatives de la interrelació:
+
+1. Cardinalitat Màxima: Nombre màxim d'instàncies d'una entitat que es poden associar a una única instància de l'altra entitat.
+  * 1:1 (Un a Un): Una instància d'A s'associa com a màxim a una instància de B, i viceversa (p. ex., Director administra Centre_Educatiu).
+  * 1:N (Un a Molts): Una instància d'A s'associa a múltiples instàncies de B, però una instància de B s'associa com a màxim a una instància d'A (p. ex., Departament pertany a molts Professors).
+  * M:N (Molts a Molts): Una instància d'A s'associa a múltiples instàncies de B, i viceversa (p. ex., Alumne es matricula de múltiples Mòduls).
+2. Cardinalitat Mínima i Participació: Nombre mínim d'instàncies que han d'existir en la relació.
+  * Participació Total / Obligatòria [1]: Cada instància de l'entitat ha de participar obligatòriament en la relació (cardinalitat mínima = 1).
+  * Participació Parcial / Opcional [0]: La participació en la relació és voluntària (cardinalitat mínima = 0).
+
+Quan una relació M:N conté atributs propis de l'associació (com per exemple la Nota en la matrícula d'un alumne en un mòdul), aquesta relació es transforma conceptualment en una Entitat Associativa.
+
+Extensions del Model ER:
+
+* Entitats Febles:
+  * Febles per Existència: La seva vida depèn de l'entitat pare; si s'elimina el pare, la filla s'ha d'eliminar, però l'entitat febla té la seva pròpia clau primària.
+  * Febles per Identificació: No posseeixen atributs suficients per formar la seva pròpia clau primària. Requereixen la combinació de la clau primària de l'entitat pare més un atribut discriminador parcial propi (p. ex., Llibre(ISBN) pare de Exemplar(num_exemplar)).
+* Generalització i Especialització (Herència): Permet definir hierarchies entre una entitat pare (superclau/superclasse) i entitats filles (subclasses).
+  * Disjunta (D): Una instància de la superclasse només pot pertànyer com a màxim a una subclasse.
+  * Solapada (O): Una instància de la superclasse pot pertànyer simultàniament a diverses subclasses.
+  * Total (T): Tota instància de la superclasse ha de pertànyer obligatòriament a una subclasse.
+  * Parcial (P): Poden existir instàncies de la superclasse que no pertanyin a cap subclasse.
+* Agregació: Abstracció que permet tractar una relació entre dues entitats com si fos una entitat d'alt nivell, per tal de poder-la relacionar posteriorment amb una tercera entitat.
+
+Pel que fa a la representació gràfica, es contrasta la notació clàssica de Chen (on les entitats són rectangles, els atributs ovals i les relacions rombes) amb la notació Crow's Foot (Pota de Gall) implementada en eines gràfiques com DBeaver. En entorns acadèmics i professionals que utilitzen DBeaver, els requisits de lliurament exigeixen la generació neta de diagrames ERD exportats en imatge o fitxer de definició, acompanyats de la corresponent especificació de tipus de dades i restriccions.
+
+L'abstracció aconseguida en l'esquema ER s'ha de traduir mecànicament al model relacional mitjançant un conjunt de regles algorítmiques precises.
+
+2.3. El Model Relacional i Regles d'Integritat
+
+El model relacional, formalitzat originalment per E.F. Codd, es fonamenta en la teoria matemàtica de conjunts i la lògica de predicats de primer ordre. Representa tota la informació d'una base de dades exclusivament en forma de taules.
+
+Estructura formal del model relacional:
+
+* Relació: Concepte formal equivalent a una Taula.
+* Tupla: Concepte formal equivalent a una Fila o registre.
+* Atribut: Concepte formal equivalent a una Columna o camp.
+* Grau: Nombre total d'atributs (columnes) que componen la relació.
+* Cardinalitat: Nombre total de tuples (files) contingudes en la relació en un moment donat.
+
+Propietats lògiques d'una relació:
+
+1. Absència de tuples duplicades: Tota relació ha de posseir una clau primària que garanteixi que no existeixen dues tuples completament idèntiques.
+2. L'ordre de les tuples és irrellevant: Les files no tenen una seqüència física fixa imposada semànticament.
+3. L'ordre dels atributs és irrellevant: Les columnes es referencien pel seu nom, no per la seva posició.
+4. Atomicitat dels valors: Tots els valors continguts en les cel·les d'una relació han de ser atòmics (indivisibles). No s'admeten atributs multivaluats ni estructures anidades directament en una cel·la.
+
+Regles d'Integritat Fonamentals:
+
+1. Integritat d'Entitat: Cap atribut que formi part de la Clau Primària (PK) d'una relació no pot prendre un valor Nul (NULL), ni tampoc contenir valors duplicats. La clau ha d'identificar de forma unívoca cada tupla.
+2. Integritat Referencial: Defineix la validesa de les Claus Foranes (FK). Una clau forana és un atribut o conjunt d'atributs d'una relació els valors de la qual han de coincidir exactament amb els valors d'una clau primària existent en una altra relació (relació pare), o bé ser completament Nuls (NULL) si la restricció del negoci ho permet.
+
+Accions configurables davant modificacions (UPDATE) o eliminacions (DELETE) de les tuples pare:
+
+  * RESTRICT / NO ACTION (Per defecte): Impedeix l'eliminació o modificació del pare si té fills associats.
+  * CASCADE: Elimina o actualitza automàticament totes les tuples filles vinculades a la tupla pare modificada o esborrada.
+  * SET NULL: Assigna el valor NULL als atributs FK de les tuples filles quan el pare s'elimina o modifica.
+  * SET DEFAULT: Assigna un valor per defecte predefinit als atributs FK dels fills.
+1. Integritat de Domini i Restriccions de Negoci:
+  * Domini: Imposa que tots els valors d'un atribut pertanyin al conjunt de valors permesos.
+  * CHECK: Condició lògica explícita que han de complir els valors (p. ex., CHECK (nota >= 0 AND nota <= 10)).
+  * UNIQUE: Impedeix valors duplicats en columnes que no son la clau primària (claus alternatives).
+  * NOT NULL: Força l'obligatorietat de proporcionar un valor.
+
+L'aplicació d'aquestes regles relacionals garanteix la transformació d'un diagrama ER a taules sense fallades estructurals.
+
+2.4. Transformació del Model ER al Model Relacional
+
+La conversió d'un diagrama conceptual ER a un esquema lògic relacional s'executa aplicant un conjunt de regles mecàniques i algorítmiques estandarditzades.
+
+Guia pas a pas de transformació:
+
+1. Entitats Regulars: Es transformen directament en una taula relacional. La clau primària de l'entitat es converteix en la Clau Primària (PK) de la taula.
+
+-- ER: Entitat ALUMNE(id_alumne, nom, email)
+CREATE TABLE alumne (
+    id_alumne INT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE
+);
+
+
+1. Atributs Compostos: Es descomponen substituint l'atribut compost pels seus atributs simples components. Si l'adreça conté carrer i ciutat: alumne(id_alumne, nom, carrer, ciutat).
+2. Atributs Multivaluats: Es crea una nova taula independent per a l'atribut. Aquesta nova taula inclou l'atribut multivaluat i la clau primària de l'entitat pare com a Clau Forana (FK). La clau primària d'aquesta nova taula serà la combinació composta de la FK més l'atribut multivaluat.
+
+-- Entitat ALUMNE amb atribut multivaluat telefon
+CREATE TABLE alumne_telefon (
+    id_alumne INT,
+    telefon VARCHAR(15),
+    PRIMARY KEY (id_alumne, telefon),
+    FOREIGN KEY (id_alumne) REFERENCES alumne(id_alumne) ON DELETE CASCADE
+);
+
+
+1. Relacions Binàries 1:1:
+  * Participació Total a un costat i Parcial a l'altre: Es propaga la clau del costat parcial cap al costat de participació total com a Clau Forana (FK).
+  * Participació Total als dos costats: Es poden fusionar totes dues entitats en una única taula, o bé propagar qualsevol de les claus a l'altra taula com a FK amb restricció UNIQUE i NOT NULL.
+  * Participació Parcial als dos costats: Es propaga la clau d'una de les entitats a l'altra com a FK amb opció d'admetre valors nuls (NULL), o es crea una taula intermèdia.
+2. Relacions Binàries 1:N: Es propaga la clau primària de l'entitat del costat "1" (pare) cap a la taula del costat "N" (fill), on es converteix en una Clau Forana (FK).
+
+-- Relació 1:N entre DEPARTAMENT (1) i PROFESSOR (N)
+CREATE TABLE professor (
+    id_professor INT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    id_departament INT NOT NULL,
+    FOREIGN KEY (id_departament) REFERENCES departament(id_departament)
+);
+
+
+1. Relacions Binàries M:N: Es crea obligatòriament una nova taula intermèdia (relació o entitat associativa). Aquesta taula conté les claus primàries de totes dues entitats relacionades com a Claus Foranes (FK). La unió de totes dues FK constitueix la Clau Primària composta (PK) de la nova taula, conjuntament amb els atributs propis de la relació.
+
+-- Relació M:N entre ALUMNE i MODUL (MATRICULA)
+CREATE TABLE matricula (
+    id_alumne INT,
+    codi_modul VARCHAR(10),
+    nota DECIMAL(4,2),
+    PRIMARY KEY (id_alumne, codi_modul),
+    FOREIGN KEY (id_alumne) REFERENCES alumne(id_alumne),
+    FOREIGN KEY (codi_modul) REFERENCES modul(codi_modul)
+);
+
+
+1. Relacions N-àries i Recursives:
+  * N-àries: Es crea una taula intermèdia que rep com a FK les claus de totes les entitats participants.
+  * Recursives 1:N: La taula conté una columna addicional FK que apunta a la mateixa PK de la pròpia taula (p. ex., supervisor_id a la taula empleat).
+2. Entitats Febles per Identificació: Es crea una taula que conté els atributs de l'entitat febla. La seva PK estarà formada per la unió de la clau primària de l'entitat pare (FK) més el seu atribut discriminador parcial propi.
+
+CREATE TABLE exemplar (
+    isbn VARCHAR(13),
+    num_exemplar INT,
+    estat VARCHAR(20),
+    PRIMARY KEY (isbn, num_exemplar),
+    FOREIGN KEY (isbn) REFERENCES llibre(isbn) ON DELETE CASCADE
+);
+
+
+1. Generalització / Especialització (Herència): Suposem una superclasse PERSONA (id_persona, nom, email) amb dues subclasses: ALUMNE (num_expedient) i PROFESSOR (departament). Les tres estratègies de traducció a esquemes DDL SQL son:
+
+Estratègia 1: Taula Única (Single Table) Unifica la superclasse i totes les subclasses en una sola taula relacional incloent un atribut discriminador.
+
+CREATE TABLE persona (
+    id_persona INT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    tipus_persona VARCHAR(20) NOT NULL, -- Discriminador: 'ALUMNE' o 'PROFESSOR'
+    num_expedient VARCHAR(20) NULL,     -- Atribut propi d'Alumne
+    departament VARCHAR(50) NULL,       -- Atribut propi de Professor
+    CONSTRAINT chk_tipus CHECK (tipus_persona IN ('ALUMNE', 'PROFESSOR'))
+);
+
+
+Estratègia 2: Taules per Subclasses (Concrete Subclasses) Crea taules independents únicament per a les subclasses, duplicant els atributs de la superclasse en cada taula.
+
+CREATE TABLE alumne (
+    id_persona INT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    num_expedient VARCHAR(20) NOT NULL
+);
+
+CREATE TABLE professor (
+    id_persona INT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    departament VARCHAR(50) NOT NULL
+);
+
+
+Estratègia 3: Taula Pare + Taules Filles amb PK=FK (Class Table Inheritance) Manté la taula pare per a la superclasse i crea taules dedicades per a les subclasses on la Clau Primària (PK) de la filla és alhora la Clau Forana (FK) que referencia el pare.
+
+CREATE TABLE persona (
+    id_persona INT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE
+);
+
+CREATE TABLE alumne (
+    id_persona INT PRIMARY KEY,
+    num_expedient VARCHAR(20) NOT NULL,
+    FOREIGN KEY (id_persona) REFERENCES persona(id_persona) ON DELETE CASCADE
+);
+
+CREATE TABLE professor (
+    id_persona INT PRIMARY KEY,
+    departament VARCHAR(50) NOT NULL,
+    FOREIGN KEY (id_persona) REFERENCES persona(id_persona) ON DELETE CASCADE
+);
+
+
+Una vegada obtingut l'esquema relacional, cal verificar-ne la qualitat i eliminar les redundàncies residuals mitjançant el procés formal de normalització.
+
+2.5. Normalització i Documentació de Restriccions
+
+La normalització és la tècnica formal de verificació i optimització d'un esquema relacional. El seu objectiu fonamental és eliminar la redundància innecessària de dades i prevenir les anomalies d'inserció, modificació i esborrat que podrien corrompre la informació.
+
+El concepte central de la normalització és la Dependència Funcional (X \rightarrow Y): Es diu que l'atribut Y depèn funcionalment de l'atribut X si cada valor de X té associat un i només un valor de Y.
+
+* Dependència Funcional Plena: Y depèn de X, però no de cap subconjunt de X (aplica a claus compostes).
+* Dependència Transitiva: Si X \rightarrow Y i Y \rightarrow Z, llavors existeix una dependència transitiva de Z respecte a X a través de Y.
+
+Exercici Pràctic de Normalització Pas a Pas
+
+Partim d'una taula no normalitzada (FACTURA_MATRICULA_RAW) que conté grups repetitius i dependències transitives:
+
+Taula Inicial No Normalitzada: FACTURA_MATRICULA_RAW (num_factura, data, dni_alumne, nom_alumne, llista_moduls(codi_modul, nom_modul, preu))
+
+Pas 1: Transformació a Primera Forma Normal (1FN)
+
+* Problema: L'atribut llista_moduls conté valors no atòmics i grups repetitius.
+* Acció: Eliminar el grup repetitiu creant tuples individuals per a cada mòdul associat a la factura. La clau primària composta passa a ser (num_factura, codi_modul).
+
+Esquema en 1FN: FACTURA_1FN (num_factura, codi_modul, data, dni_alumne, nom_alumne, nom_modul, preu)
+
+Pas 2: Transformació a Segona Forma Normal (2FN)
+
+* Problema: Existència de dependències parcials de la clau primària composta (num_factura, codi_modul):
+  * num_factura \rightarrow data, dni_alumne, nom_alumne (No depenen de codi_modul).
+  * codi_modul \rightarrow nom_modul, preu (No depenen de num_factura).
+* Acció: Descompondre la taula en tres relacions per eliminar les dependències parcials.
+
+Esquemes en 2FN:
+
+1. FACTURA (num_factura, data, dni_alumne, nom_alumne)
+2. MODUL (codi_modul, nom_modul, preu)
+3. DETALL_FACTURA (num_factura, codi_modul)
+
+Pas 3: Transformació a Tercera Forma Normal (3FN)
+
+* Problema: A la taula FACTURA, existeix una dependència transitiva: num_factura \rightarrow dni_alumne \rightarrow nom_alumne (l'atribut no clau nom_alumne depèn de l'atribut no clau dni_alumne).
+* Acció: Extreure l'entitat ALUMNE cap a una taula independent.
+
+Esquemes Finals Resolts en 3FN:
+
+1. ALUMNE (dni_alumne, nom_alumne)
+2. FACTURA (num_factura, data, dni_alumne) \rightarrow dni_alumne és FK cap a ALUMNE.
+3. MODUL (codi_modul, nom_modul, preu)
+4. DETALL_FACTURA (num_factura, codi_modul) \rightarrow Clau composta i FKs cap a FACTURA i MODUL.
+
+Fases i Formes Normals (FN):
+
+       +-------------------------------------------------------+
+       |             1FN: Atomicitat dels valors              |
+       +-------------------------------------------------------+
+                                   |
+                                   v
+       +-------------------------------------------------------+
+       |   2FN: 1FN + Sense dependències parcials de la PK     |
+       +-------------------------------------------------------+
+                                   |
+                                   v
+       +-------------------------------------------------------+
+       |   3FN: 2FN + Sense dependències transitives de la PK  |
+       +-------------------------------------------------------+
+                                   |
+                                   v
+       +-------------------------------------------------------+
+       |   BCNF: 3FN + Tota determinant és clau candidata      |
+       +-------------------------------------------------------+
+
+
+1. Primera Forma Normal (1FN):
+  * Requisit: Una relació està en 1FN si tots els valors dels seus atributs son atòmics (indivisibles) i no existeixen grups repetitius ni columnes multivaluades.
+  * Acció: Eliminar llistes o matrius contingudes en cel·les i desglossar-les en files independents o taules auxiliars.
+2. Segona Forma Normal (2FN):
+  * Requisit: Una relació està en 2FN si està en 1FN i tots els atributs que no formen part de la clau primària depenen de forma plena (no parcial) de tota la clau primària (aplica quan la PK és composta).
+  * Acció: Si un atribut depèn només d'una part de la clau primària composta, s'ha d'extreure aquest atribut conjuntament amb aquesta part de la clau cap a una nova taula.
+3. Tercera Forma Normal (3FN):
+  * Requisit: Una relació està en 3FN si està en 2FN i cap atribut no clau depèn transitivament d'un altre atribut no clau respecte a la clau primària (X \rightarrow Y \rightarrow Z).
+  * Acció: Si un atribut depèn d'un altre atribut que no és la clau primària, es separen aquests atributs en una nova taula independent.
+4. Forma Normal de Boyce-Codd (BCNF):
+  * Requisit: Una relació està en BCNF si està en 3FN i per a qualsevol dependència funcional no trivial X \rightarrow Y, X és necessàriament una clau candidata. És una versió més estricta de la 3FN útil quan existeixen múltiples claus candidates encavalcades.
+5. Visió d'Alt Nivell sobre 4FN i 5FN:
+  * 4FN: Elimina les dependències multivaluades independents.
+  * 5FN: Tracta la descomposició de relacions sense pèrdua de reducció de reunions (join).
+
+Concepte de Desnormalització Controlada: En escenaris d'alt rendiment (com sistemes OLAP o entorns amb càrregues de lectura massives), es pot decidir de forma expressa i justificada desnormalitzar certs esquemes (reintroduint redundància). Aquesta decisió millora la velocitat de lectura evitant composicions (JOIN), però té el cost elevat de requerir mecanismes addicionals per mantenir la integritat i la coherència de dades durant les modificacions.
+
+Propietats desitjables en una descomposició normalitzada:
+
+* Preservació de Dependències: Les dependències funcionals originals s'han de poder verificar directament en les taules resultants sense requerir JOINs costosos.
+* Unió sense Pèrdua (Lossless Join): Garanteix que la reunió de les taules resultants de la descomposició produeix exactament la relació original, sense introduir tuples fantasma ni perdre dades.
+
+El procés de disseny conclou amb la documentació formal mitjançant el Diccionari de Dades Lògic i el registre de restriccions:
+
+Plantilla de Diccionari de Dades Lògic:
+
+=======================================================================================================
+DICCIONARI DE DADES LÒGIC
+Taula: MATRICULA
+Descripció: Emmagatzema l'assumpció de mòduls per part dels alumnes i la seva qualificació.
+-------------------------------------------------------------------------------------------------------
+Camp          Tipus de Dada   Nul?    Clau    Restricció / Descripció
+-------------------------------------------------------------------------------------------------------
+id_alumne     INT             NO      PK, FK  Referencia a ALUMNE(id_alumne). Acció: RESTRICT.
+codi_modul    VARCHAR(10)     NO      PK, FK  Referencia a MODUL(codi_modul). Acció: RESTRICT.
+nota          DECIMAL(4,2)    SÍ      Cap     CHECK (nota >= 0.0 AND nota <= 10.0).
+data_inscri   DATE            NO      Cap     Data de registre de la matrícula.
+=======================================================================================================
+
+
+Checklist de Revisió del Disseny:
+
+1. Totes les taules tenen una Clau Primària unívoca i no nul·la definida?
+2. Totes les relacions estan en 3FN o BCNF?
+3. Totes les claus foranes tenen les seves accions d'integritat referencial (ON DELETE / ON UPDATE) especificades?
+4. S'han definit els dominis i restriccions CHECK pertinents per als atributs crítics?
+5. S'han eliminat els atributs multivaluats i compostos?
+
+El compliment d'aquesta checklist clou rigorosament el procés de disseny lògic i normalització, donant pas al glossari tècnic de referència.
+
+3. Glossari General de Termes Clau (RA1 i RA2)
+
+* ACID: Acrònim de les propietats transaccionals fonamentals: Atomicitat (tot o res), Consistència (transició entre estats vàlids), Aïllament (execució independent transaccional) i Durabilitat (persistència permanent post-commit).
+* Atribut: Propietat o característica que descriu una entitat o una interrelació en el model de dades.
+* Base de Dades: Conjunt estructurat i organitzat de dades interrelacionades que representa un domini del món real i que pot ser utilitzat de forma compartida per diferents aplicacions i usuaris.
+* Cardinalitat: Expressió de les restriccions quantitatives d'una interrelació, incloent la cardinalitat màxima (1:1, 1:N, M:N) i la cardinalitat mínima/participació (0=opcional, 1=obligatòria).
+* Clau Alternativa: Qualsevol clau candidata d'una entitat o taula que no ha estat triada com a clau primària.
+* Clau Candidata: Superclau mínima d'on no es pot extreure cap atribut sense perdre la capacitat d'identificació unívoca de les tuples.
+* Clau Forana (Foreign Key - FK): Atribut o conjunt d'atributs d'una taula els valors de la qual han de coincidir exactament amb la clau primària d'una altra taula o ser valors nuls.
+* Clau Primària (Primary Key - PK): Atribut o conjunt d'atributs triat formalment per identificar de manera unívoca i no nul·la cada instància o fila d'una taula.
+* DBA (Database Administrator): Perfil d'usuari responsable màxim de l'administració, configuració, seguretat, manteniment, optimització i recuperació del SGBD i les seves bases de dades.
+* DCL (Data Control Language): Subconjunt de comandes SQL (GRANT, REVOKE) emprat per gestionar usuaris, rols i permisos de seguretat.
+* DDL (Data Definition Language): Subconjunt de comandes SQL (CREATE, ALTER, DROP) emprat per definir i modificar les estructures dels esquemes de la BD.
+* Dependència Funcional: Relació de determinació entre atributs (X \rightarrow Y) on el valor de X determina de manera única i unívoca el valor de Y.
+* Diccionari de Dades: Repositori centralitzat de metadades que descriu l'estructura, relacions, restriccions i organització de tots els objectes d'una base de dades.
+* DML (Data Manipulation Language): Subconjunt de comandes SQL (INSERT, UPDATE, DELETE) utilitzat per afegir, modificar o eliminar dades contingudes en les taules.
+* Domini: Conjunt delimitat de valors vàlids i lícits que pot prendre un atribut concret en el context del negoci.
+* DQL (Data Query Language): Categoria SQL especialitzada en la consulta de dades (SELECT).
+* Entitat Febla: Entitat la identificació o existència de la qual depèn directament d'una altra entitat pare.
+* Entitat Instància: Concreció individualitzada i única d'una entitat tipus (p. ex., un alumne específic).
+* Entitat Tipus: Classe o abstracció general que defineix un conjunt d'objectes del món real amb les mateixes propietats.
+* Forma Normal (1FN, 2FN, 3FN, BCNF): Conjunt de regles i criteris formals de la normalització aplicats a les taules relacionals per eliminar la redundància i prevenir anomalies d'actualització.
+* Hashing: Tècnica d'emmagatzematge físic que calcula directament l'adreça o cub d'un registre aplicant una funció matemàtica hash sobre el valor d'una clau.
+* Independència de les Dades: Capacitat de modificar l'estructura física d'emmagatzematge (independència física) o l'esquema lògic global (independència lògica) d'una BD sense haver de reprogramar les aplicacions usuàries.
+* Índex (Dens, No Dens, Primari, Secundari): Estructura de dades auxiliar que accelera la localització i recuperació de registres segons el valor de determinats camps de cerca.
+* Integritat d'Entitat: Regla que estableix que cap clau primària pot contenir valors nuls ni duplicats.
+* Integritat de Domini: Regla que imposa que tots els valors d'un atribut s'ajustin a les restriccions del seu domini.
+* Integritat Referencial: Regla que imposa que tot valor d'una clau forana ha de correspondre a una clau primària vàlida existent en la taula referenciada o ser NULL.
+* Metadada: Dada d'alt nivell que descriu la naturalesa, estructura i restriccions d'altres dades (dada sobre la dada).
+* Model de Dades (Jeràrquic, Xarxa, Relacional, Documental, Graf): Conjunt d'eines conceptuals i regles formalitzades que permeten descriure l'estructura, restriccions, relacions i operacions d'una BD.
+* Normalització: Procés algorítmic i formal d'anàlisi de les taules relacionals basat en dependències funcionals per eliminar la redundància innecessària.
+* OLAP (Online Analytical Processing): Sistemes orientats a consultes analítiques complexes, agrupacions i informes multidimensionals sobre grans volums d'històrics.
+* OLTP (Online Transaction Processing): Sistemes orientats a la gestió d'operacions transaccionals diàries d'alta freqüència i execució ràpida.
+* SGBD (Sistema Gestor de Bases de Dades): Programari especialitzat que permet crear, definir, consultar, administrar i protegir bases de dades actuant com a intermediari entre els usuaris i els arxius físics.
+* TCL (Transaction Control Language): Subconjunt de comandes SQL (COMMIT, ROLLBACK, SAVEPOINT) dedicat al control de transaccions.
+* Transacció: Conjunt d'operacions executades com una unitat lògica indivisible de treball (tot o res).
+* Tupla: Fila o registre individual contingut dins d'una taula relacional.
+* Valor Nul (NULL): Marcador formal que indica l'absència de valor o desconexió de dada (no equivalent a 0 ni a cadena buida).

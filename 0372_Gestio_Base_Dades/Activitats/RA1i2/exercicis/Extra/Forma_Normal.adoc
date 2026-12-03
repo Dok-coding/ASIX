@@ -1,0 +1,49 @@
+=== **1. Inscripcions en edicions de cursos**
+Una aplicació ha començat emmagatzemant les inscripcions en aquesta relació:
+
+[Inscripció]
+----
+INSCRIPCIO_BRUTA(
+id_alumne,
+nom_alumne,
+email_alumne,
+id_edicio,
+data_inici_edicio,
+id_curs,
+nom_curs,
+preu_base,
+id_professor,
+nom_professor,
+data_inscripcio,
+import_aplicat
+)
+----
+
+[Dependencies]
+----
+Suposa les dependències funcionals següents:
+id_alumne -> nom_alumne, email_alumne
+id_edicio -> data_inici_edicio, id_curs, id_professor
+id_curs -> nom_curs, preu_base
+id_professor -> nom_professor
+(id_alumne, id_edicio) -> data_inscripcio, import_aplicat
+----
+
+
+1. Indica una clau candidata de INSCRIPCIO_BRUTA.
+- Com a PK: (id_alumne, id_edicio)
+2. Determina si la relació compleix 1FN i justifica-ho.
+- Si, els seus atributs contenen valors atòmics, sense grups repetits ni llistes de valors dins d’una mateixa cel·la.
+3. Detecta les dependències parcials i transitives.
+- id_alumne -> Parcial
+- id_edicio -> Parcial
+- id_curs -> Transitiva
+- id_professor -> Transitiva
+4. Explica una anomalia d’inserció, una de modificació i una d’esborrat.
+- 
+5. Descompon la relació fins a BCNF.
+- 
+6. Per a cada relació resultant, indica la PK i les FK necessàries.
+- 
+7. Justifica que les relacions resultants compleixen BCNF.
+- 

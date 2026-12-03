@@ -1,0 +1,267 @@
+//#tag::2_1[]
+== Reserva de tutories
+
+****
+Un institut ofereix tutories de reforç acadèmic. Cal registrar alumnes, tutors, assignatures i reserves de tutoria.
+
+* De cada *alumne* es vol guardar l’identificador, el nom, els cognoms i el correu electrònic.
+* De cada *tutor* es vol guardar l’identificador, el nom, el correu electrònic i la modalitat de treball (`presencial` o `remot`).
+* De cada *assignatura* es guarda el codi, el nom i el nivell.
+* Un alumne pot fer zero, una o moltes reserves al llarg del curs.
+* Cada reserva correspon a un únic alumne, un únic tutor i una única assignatura.
+* Un tutor pot atendre zero, una o moltes reserves.
+* Una assignatura pot aparèixer en zero, una o moltes reserves.
+* De cada reserva cal desar la data, l’hora d’inici, la durada prevista, el canal (`aula` o `videoconferència`) i l’estat (`pendent`, `confirmada`, `cancel·lada` o `realitzada`).
+
+. Identifica les entitats, els atributs i les claus identificadores.
+. Decideix si `RESERVA` és una relació simple o una entitat associativa i justifica-ho.
+. Genera un diagrama ER en notació Crow’s Foot mitjançant un bloc Mermaid `erDiagram`.
+. Reflecteix les cardinalitats indicades per l’enunciat.
+****
+//#end::2_1[]
+
+//#tag::2_2[]
+== Activitats d’un centre esportiu
+****
+Un centre esportiu municipal gestiona socis, activitats dirigides, sessions i inscripcions.
+
+* De cada *soci* cal guardar el número de soci, el nom, els cognoms, la data d’alta i el correu electrònic.
+* De cada *activitat* es guarda el codi, el nom, la categoria i el nombre màxim de places.
+* Una activitat pot programar-se en diverses sessions; cada sessió correspon a una única activitat.
+* De cada *sessió* cal registrar un identificador, la data, l’hora d’inici, la durada i la sala.
+* Un soci es pot inscriure a moltes sessions i una sessió pot tenir molts socis inscrits.
+* De cada *inscripció* cal guardar la data d’inscripció, l’estat (`confirmada`, `llista_espera` o `cancel·lada`) i l’assistència final.
+* Una sessió pot existir encara que no tingui cap inscripció. Un soci pot existir encara que no s’hagi inscrit a cap sessió.
+
+. Identifica les relacions 1:N i M:N.
+. Resol la relació M:N amb una entitat associativa.
+. Dibuixa el diagrama ER Crow’s Foot en Mermaid, incloent-hi atributs, PK i FK.
+. Indica una regla de negoci que *no quedi completament garantida* només amb el diagrama.
+****
+//#end::2_2[]
+
+//#tag::2_3[]
+== Comandes
+****
+Considera el diagrama següent:
+
+[mermaid,target=2_3]
+----
+erDiagram
+    CLIENT ||--o{ COMANDA : fa
+    COMANDA ||--|{ LINIA_COMANDA : conté
+    PRODUCTE ||--o{ LINIA_COMANDA : apareix_a
+
+    CLIENT {
+        int id_client PK
+        string nom
+        string email
+    }
+
+    COMANDA {
+        int id_comanda PK
+        date data_comanda
+        string estat
+    }
+
+    PRODUCTE {
+        int id_producte PK
+        string nom
+        decimal preu_actual
+    }
+
+    LINIA_COMANDA {
+        int num_linia
+        int quantitat
+        decimal preu_aplicat
+    }
+----
+
+. Transforma el diagrama en un esquema relacional.
+. Indica la PK de cada relació.
+. Indica totes les FK i la relació que referencien.
+. Decideix la PK de `LINIA_COMANDA` i justifica-la.
+. Indica quins camps haurien de ser `NOT NULL`.
+. Proposa accions referencials raonables per a les FK.
+****
+//#end::2_3[]
+
+//#tag::2_4[]
+== Projectes i supervisió
+****
+Considera el diagrama següent:
+
+[mermaid,target=2_4]
+----
+erDiagram
+    SEU ||--o{ EMPLEAT : acull
+    EMPLEAT ||--o{ EMPLEAT : supervisa
+    EMPLEAT ||--o{ ASSIGNACIO_PROJECTE : rep
+    PROJECTE ||--o{ ASSIGNACIO_PROJECTE : inclou
+
+    SEU {
+        int id_seu PK
+        string nom
+        string ciutat
+    }
+
+    EMPLEAT {
+        int id_empleat PK
+        string nom
+        string email
+        date data_alta
+    }
+
+    PROJECTE {
+        int id_projecte PK
+        string nom
+        date data_inici
+        date data_fi_prevista
+    }
+
+    ASSIGNACIO_PROJECTE {
+        int hores_previstes
+        string rol_projecte
+        date data_assignacio
+    }
+----
+
+. Transforma el diagrama a relacions.
+. Resol correctament la relació recursiva de supervisió.
+. Resol la relació M:N entre `EMPLEAT` i `PROJECTE`.
+. Indica PK, FK, nul·labilitat i dues restriccions `UNIQUE` o `CHECK` que consideris útils.
+. Explica quin valor pot tenir `id_cap` per a la persona situada al màxim nivell de l’organització.
+****
+//#end::2_4[]
+
+//#tag::2_5[]
+== Inscripcions en edicions de cursos
+****
+Una aplicació ha començat emmagatzemant les inscripcions en aquesta relació:
+
+[,text]
+----
+INSCRIPCIO_BRUTA(
+    id_alumne,
+    nom_alumne,
+    email_alumne,
+    id_edicio,
+    data_inici_edicio,
+    id_curs,
+    nom_curs,
+    preu_base,
+    id_professor,
+    nom_professor,
+    data_inscripcio,
+    import_aplicat
+)
+----
+
+Suposa les dependències funcionals següents:
+
+[,text]
+----
+id_alumne -> nom_alumne, email_alumne
+id_edicio -> data_inici_edicio, id_curs, id_professor
+id_curs -> nom_curs, preu_base
+id_professor -> nom_professor
+(id_alumne, id_edicio) -> data_inscripcio, import_aplicat
+----
+
+. Indica una clau candidata de `INSCRIPCIO_BRUTA`.
+. Determina si la relació compleix 1FN i justifica-ho.
+. Detecta les dependències parcials i transitives.
+. Explica una anomalia d’inserció, una de modificació i una d’esborrat.
+. Descompon la relació fins a BCNF.
+. Per a cada relació resultant, indica la PK i les FK necessàries.
+. Justifica que les relacions resultants compleixen BCNF.
+****
+//#end::2_5[]
+
+//#tag::2_6[]
+== Docència i grups
+****
+Una escola registra l’assignació de professorat a grups amb la relació següent:
+
+[,text]
+----
+DOCENCIA_BRUTA(
+    id_professor,
+    nom_professor,
+    id_assignatura,
+    nom_assignatura,
+    id_grup,
+    aula
+)
+----
+
+Es coneixen aquestes regles de negoci:
+
+* Cada professor imparteix una única assignatura durant el curs acadèmic considerat.
+* Un grup rep una única docència per a cada assignatura.
+* Un professor pot impartir la seva assignatura a diversos grups.
+* L’aula queda determinada per la combinació d’assignatura i grup.
+* El nom d’un professor depèn del seu identificador i el nom d’una assignatura depèn del seu identificador.
+
+Les dependències funcionals són:
+
+[,text]
+----
+id_professor -> nom_professor, id_assignatura
+id_assignatura -> nom_assignatura
+(id_assignatura, id_grup) -> id_professor, aula
+----
+
+. Troba totes les claus candidates de `DOCENCIA_BRUTA`.
+. Indica si la relació és en 1FN i justifica-ho.
+. Normalitza fins a 3FN.
+. Demostra que la relació de docència obtinguda en 3FN no està en BCNF.
+. Descompon el model fins a BCNF.
+. Indica si la descomposició a BCNF preserva totes les dependències funcionals de manera directa. Explica la conseqüència pràctica.
+****
+//#end::2_6[]
+
+//#tag::2_7[]
+== Centre de formació
+****
+Un centre de formació ofereix cursos en diferents edicions.
+
+. Una edició concreta té dates, una aula i un professor responsable. 
+. Els alumnes es poden matricular en diverses edicions. 
+. Cada matrícula pot tenir una qualificació final, però encara no en tindrà si l'edició no ha acabat.
+****
+//#end::2_7[]
+
+//#tag::2_8[]
+== Botiga en línia
+****
+Una botiga en línia ven productes classificats en categories. 
+
+. Cada comanda pertany a un client i conté una o més línies. 
+. Cada línia identifica el producte venut, la quantitat i el preu unitari aplicat en el moment de la compra. 
+. El preu unitari de la línia es conserva perquè el preu actual del producte pot canviar posteriorment.
+****
+//#end::2_8[]
+
+//#tag::2_9[]
+== Centre mèdic
+****
+Un centre mèdic organitza visites de pacients amb metges. 
+
+. Cada metge pertany a una especialitat. 
+. Un pacient pot tenir diverses visites i un metge pot atendre moltes visites. 
+. Cada visita pot rebre un diagnòstic clínic codificat; aquest diagnòstic és opcional mentre la visita encara no s'ha tancat.
+****
+//#end::2_9[]
+
+//#tag::2_10[]
+== Activitats extraescolars
+****
+Una associació gestiona activitats extraescolars. 
+
+. Cada activitat pot tenir diversos grups en dies i franges diferents. 
+. Cada grup té un monitor responsable i pot rebre moltes inscripcions.
+. Cada infant pot inscriure's en diferents grups, però només una vegada a cada grup. 
+. El contacte principal és una persona adulta responsable de l'infant.
+****
+//#end::2_10[]

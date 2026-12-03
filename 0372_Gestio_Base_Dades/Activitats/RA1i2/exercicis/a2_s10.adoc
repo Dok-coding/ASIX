@@ -1,0 +1,195 @@
+include::/dades/docs-site/docs/modules/ROOT/RA1i2/Header.adoc[]
+
+//#tag::2_10s[]
+
+=== Crow's Foot
+
+[mermaid,target=2_10]
+----
+erDiagram
+    ACTIVITAT ||..o{ GRUP : te
+    MONITOR ||..o{ GRUP : gestiona
+    RESPONSABLE ||..o{ INFANT : te_a_carrec
+    INFANT ||--o{ INSCRIPCIO : realitza
+    GRUP ||--o{ INSCRIPCIO : conte
+
+    ACTIVITAT {
+        int id_activitat PK
+        string nom
+        string descripcio
+    }
+
+    MONITOR {
+        int id_monitor PK
+        string nom
+        string cognoms
+        string telefon
+    }
+
+    RESPONSABLE {
+        int id_responsable PK
+        string nom
+        string cognoms
+        string telefon
+        string email
+    }
+
+    INFANT {
+        int id_infant PK
+        string nom
+        string cognoms
+        date data_naixement
+    }
+
+    GRUP {
+        int id_grup PK
+        string nom
+        string dia_setmana
+        string hora_inici
+    }
+
+    INSCRIPCIO {
+        date data_inscripcio
+    }
+----
+
+=== Transformació
+
+==== Transformació d'entitats
+
+.ACTIVITAT
+[,TEXT]
+----
+ACTIVITAT(id_activitat, nom, descripcio)
+PK: id_activitat
+----
+
+.MONITOR
+[,TEXT]
+----
+MONITOR(id_monitor, nom, cognoms, telefon)
+PK: id_monitor
+----
+
+.RESPONSABLE
+[,TEXT]
+----
+RESPONSABLE(id_responsable, nom, cognoms, telefon, email)
+PK: id_responsable
+----
+
+.INFANT
+[,TEXT]
+----
+INFANT(id_infant, nom, cognoms, data_naixement)
+PK: id_infant
+----
+
+.GRUP
+[,TEXT]
+----
+GRUP(id_grup, nom, dia_setmana, hora_inici)
+PK: id_grup
+----
+
+==== Transformació de relacions
+
+.RESPONSABLE - INFANT (1:N)
+S'injecta `id_responsable` com a FK a `INFANT`:
+
+.INFANT
+[,TEXT]
+----
+INFANT(id_infant, nom, cognoms, data_naixement, id_responsable)
+PK: id_infant
+FK: id_responsable > RESPONSABLE(id_responsable)
+----
+
+.ACTIVITAT, MONITOR - GRUP (1:N)
+S'injecten `id_activitat` i `id_monitor` com a FKs a `GRUP`:
+
+.GRUP
+[,TEXT]
+----
+GRUP(id_grup, nom, dia_setmana, hora_inici, id_activitat, id_monitor)
+PK: id_grup
+FK: id_activitat > ACTIVITAT(id_activitat)
+FK: id_monitor > MONITOR(id_monitor)
+----
+
+.INFANT - GRUP (M:N via INSCRIPCIO)
+Es crea la relació associativa `INSCRIPCIO`:
+
+.INSCRIPCIO
+[,TEXT]
+----
+INSCRIPCIO(id_infant, id_grup, data_inscripcio)
+PK: (id_infant, id_grup)
+FK: id_infant > INFANT(id_infant)
+FK: id_grup > GRUP(id_grup)
+----
+
+==== Model Relacional
+
+.ACTIVITAT
+[,TEXT]
+----
+ACTIVITAT(id_activitat, nom, descripcio)
+PK: id_activitat
+----
+
+.MONITOR
+[,TEXT]
+----
+MONITOR(id_monitor, nom, cognoms, telefon)
+PK: id_monitor
+----
+
+.RESPONSABLE
+[,TEXT]
+----
+RESPONSABLE(id_responsable, nom, cognoms, telefon, email)
+PK: id_responsable
+----
+
+.INFANT
+[,TEXT]
+----
+INFANT(id_infant, nom, cognoms, data_naixement, id_responsable)
+PK: id_infant
+FK: id_responsable > RESPONSABLE(id_responsable)
+----
+
+.GRUP
+[,TEXT]
+----
+GRUP(id_grup, nom, dia_setmana, hora_inici, id_activitat, id_monitor)
+PK: id_grup
+FK: id_activitat > ACTIVITAT(id_activitat)
+FK: id_monitor > MONITOR(id_monitor)
+----
+
+.INSCRIPCIO
+[,TEXT]
+----
+INSCRIPCIO(id_infant, id_grup, data_inscripcio)
+PK: (id_infant, id_grup)
+FK: id_infant > INFANT(id_infant)
+FK: id_grup > GRUP(id_grup)
+----
+
+=== Normalització
+
+==== 1FN
+Tots els atributs de totes les entitats tenen valors atòmics. Es compleix la 1FN.
+
+==== 2FN
+`INSCRIPCIO` té clau primària composta `(id_infant, id_grup)`, i `data_inscripcio` depèn completament de la parella. Les altres taules tenen PK simple. Es compleix la 2FN.
+
+==== 3FN
+No hi ha dependències transitives. Es compleix la 3FN.
+
+==== BCNF
+A totes les relacions resultants, tots els determinants són claus candidates. L'esquema relacional està en BCNF.
+
+//#end::2_10s[]

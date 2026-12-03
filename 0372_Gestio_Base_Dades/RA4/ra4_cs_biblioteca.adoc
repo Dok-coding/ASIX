@@ -1,0 +1,11 @@
+=== Base de dades `biblioteca`
+==== llistat ordenat per nom dels socis
+==== llistat ordenat per titol del llibres
+==== Nom dels autors que el seu nom acabi en "imo"
+==== Titol dels llibres que la editorial és "la meva"
+==== Dni dels socis amb cp "08400"
+==== Mostra l'ISBN, el títol, l'editorial i l'any de tots els llibres de `llibres`, ordenats per editorial i títol.
+==== Mostra el número de soci, el nom, l'adreça i el codi postal de tots els socis de `socis`.
+==== Mostra el codi d'exemplar i l'ISBN dels exemplars de `exemplars` que tenen el camp `prestec` activat.
+==== Mostra totes les dades dels préstecs de `prestec` que encara no tenen data de retorn.
+

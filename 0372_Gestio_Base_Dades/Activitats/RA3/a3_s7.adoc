@@ -1,0 +1,8 @@
+include::/dades/docs-site/docs/modules/ROOT/RA3/Header.adoc[]
+
+[,sql]
+----
+create table 'curs' (
+'id_curs' varchar NOT NULL,
+
+----

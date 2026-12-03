@@ -1,0 +1,66 @@
+no cal afegir el utf ni el engine, ja que per defecte es utf8 i innodb
+
+=== NO TE OLVIDES DE PONER ; AL FINAL DE CADA LINEA Y SEPARAR CON ,
+
+como meter sql a mariadb
+
+mariadb -u -p -h < archivosql.sql 
+
+PARA HACER EL DUMP:
+
+mariadb-dump -u -p -h -B nombresql.sql > ruta/donde/queremos/el/dump/archivosql.sql 
+
+PARA CREAR INDEX DE UNA UK:
+
+CREATE UNIQUE INDEX nombreindex ON nombretabla(nombrecolumna);
+
+
+CREAR UN INDEX compuesto:
+
+CREATE INDEX idx_nombreidx ON nombretabla(nombrecolumna, nombrecolumna2);
+
+Crear index normal:
+
+CREATE INDEX idx_nombreidx ON nombretabla(nombrecolumna);
+
+CREATE INDEX idx_nombreidx2 ON nombretabla(nombrecolumna2);
+
+crear un check:
+
+ALTER TABLE nomtaula
+    ADD CONSTRAINT ck_nomconstraint CHECK(el constraint que queramos poner);
+    
+-- ========================================================================
+-- SEPARADORES
+-- ========================================================================
+
+FOREIGN KEYS:
+
+ALTER TABLE nombretable
+    ADD CONSTRAINT `fk_tasca_projecte` FOREIGN KEY (`id_projecte`) REFERENCES `PROJECTE` (`id_projecte`)
+    ON UPDATE CASCADE
+    ON DELETE RESTRICT;
+
+AL FINAL DEL SQL RECOMANAT AFEGIR:
+
+SHOW TABLES;
+
+SHOW INDEX FROM nomtaula1;
+SHOW INDEX FROM nomtaula2;
+SHOW INDEX FROM nomtaula3;
+
+SHOW CREATE TABLE nomtaula;
+SHOW CREATE TABLE nomtaula2;
+
+
+SELECT * " --> TAULES " AS "";
+
+SHOW TABLES;
+
+SELECT * " --> TAULA index " AS "";
+
+SHOW CREATE TABLE index;
+
+SELECT * " --> INDEX nom " AS "";
+
+SHOW INDEX FROM nom

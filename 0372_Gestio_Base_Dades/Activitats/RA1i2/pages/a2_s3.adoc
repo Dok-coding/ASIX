@@ -1,0 +1,151 @@
+include::header.adoc[] 
+
+[discrete]
+=== Transformació
+
+[discrete]
+==== Transformació de les entitats
+
+.CLIENT
+`CLIENT` es transforma directament en una relació.
+
+* `id_client` és la clau primària.
+* `nom` i `email` són atributs descriptius.
+
+[source,text]
+----
+CLIENT(id_client, nom, email)
+PK: id_client
+----
+
+.COMANDA
+`COMANDA` es transforma directament en una relació.
+
+* `id_comanda` és la clau primària.
+* `data_comanda` i `estat` són atributs descriptius.
+* La referència al client encara no s'incorpora en aquest pas: apareixerà en transformar la relació `CLIENT -- COMANDA`.
+
+[,text]
+----
+COMANDA(id_comanda PK, data_comanda, estat)
+PK: id_comanda
+----
+
+
+.PRODUCTE
+`PRODUCTE` es transforma directament en una relació.
+
+* `id_producte` és la clau primària.
+* `nom` i `preu_actual` són atributs descriptius.
+
+[source,text]
+----
+PRODUCTE(id_producte, nom, preu_actual=
+PK: id_producte
+----
+
+.LINIA_COMANDA
+
+`LINIA_COMANDA` representa cada detall o línia d'una comanda.
+
+Els seus atributs propis són:
+
+* `num_linia`;
+* `quantitat`;
+* `preu_aplicat`.
+
+La clau de la relació i les claus foranes s'estableixen en transformar les relacions amb `COMANDA` i `PRODUCTE`.
+
+[,text]
+----
+LINIA_COMANDA( num_linia, quantitat, preu_aplicat)
+----
+
+[discrete]
+==== Transformació de les relacions
+
+.CLIENT -- COMANDA
+
+* Un client pot fer zero o moltes comandes.
+* Cada comanda correspon a un únic client.
+
+És una relació 1:N: `CLIENT` és al costat 1 i `COMANDA` és al costat N.
+
+La clau primària de `CLIENT`, `id_client`, s'incorpora a `COMANDA` com a clau forana.
+
+[,text]
+----
+COMANDA(id_comanda PK, data_comanda, estat,id_client)
+PK: id_comanda
+FK: id_client -> CLIENT(id_client) NOT NULL
+----
+
+.COMANDA -- LINIA_COMANDA
+
+* Una comanda conté una o moltes línies de comanda.
+* Cada línia de comanda correspon a una única comanda.
+
+És una relació 1:N: `COMANDA` és al costat 1 i `LINIA_COMANDA` és al costat N.
+
+La clau primària de `COMANDA`, `id_comanda`, s'incorpora a `LINIA_COMANDA` com a clau forana.
+
+Aquesta clau forana també formarà part de la clau primària composta de `LINIA_COMANDA`, perquè `num_linia` només identifica una línia dins d'una comanda concreta.
+
+[,text]
+----
+LINIA_COMANDA( num_linia, quantitat, preu_aplicat,id_comanda)
+PK: id_comanda,num_linea
+FK: id_comanda PK -> COMANDA(id_comanda) NOT NULL
+----
+
+.PRODUCTE -- LINIA_COMANDA
+
+* Un producte pot aparèixer en zero o moltes línies de comanda.
+* Cada línia de comanda correspon a un únic producte.
+
+És una relació 1:N: `PRODUCTE` és al costat 1 i `LINIA_COMANDA` és al costat N.
+
+La clau primària de `PRODUCTE`, `id_producte`, s'incorpora a `LINIA_COMANDA` com a clau forana.
+
+[,text]
+----
+LINIA_COMANDA( num_linia, quantitat, preu_aplicat,id_comanda,id_producte)
+PK: id_comanda,num_linea
+FK: id_comanda -> COMANDA(id_comanda) NOT NULL
+FK: id_producte -> PRODUCTE(id_producte) NOT NULL
+----
+
+[discrete]
+=== Respostes a l'enunciat
+
+[discrete]
+==== Esquema relacional
+
+[source,text]
+----
+CLIENT(id_client, nom, email)
+PK: id_client
+----
+
+[,text]
+----
+COMANDA(id_comanda PK, data_comanda, estat,id_client)
+PK: id_comanda
+FK: id_client -> CLIENT(id_client)  NOT NULL
+----
+
+[source,text]
+----
+PRODUCTE(id_producte, nom, preu_actual=
+PK: id_producte
+----
+
+[,text]
+----
+LINIA_COMANDA( num_linia, quantitat, preu_aplicat,id_comanda,id_producte)
+PK: id_comanda,num_linea
+FK: id_comanda -> COMANDA(id_comanda) NOT NULL
+FK: id_producte -> PRODUCTE(id_producte) NOT NULL
+----
+
+

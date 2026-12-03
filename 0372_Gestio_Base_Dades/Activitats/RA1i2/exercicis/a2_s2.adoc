@@ -1,0 +1,148 @@
+include::/dades/docs-site/docs/modules/ROOT/RA1i2/Header.adoc[]
+
+//#tag::2_2s[]
+
+=== Crow's Foot
+[mermaid,target=2_2]
+----
+erDiagram
+    SOCI ||--o{ INSCRIPCIO : "fa una"
+    ACTIVITAT ||..O{ SESSIO : "es reparteix"
+    SESSIO ||--o{ INSCRIPCIO : "forma part d'una"
+    
+    SOCI{
+        int numero_soci PK
+        varchar nom
+        varchar cognoms
+        date data_alta
+        varchar email UK
+    }
+    
+    ACTIVITAT{
+        int codi PK
+        varchar nom
+        varchar categoria
+        int maxplaces
+    }
+    SESSIO{
+        int id PK
+        date data
+        time hora_inici
+        int durada
+        varchar sala
+    }
+    INSCRIPCIO{
+        int numero_soci PK,FK
+        int id_sessio PK,FK
+        date data
+        varchar estat
+        bool assistencia_final
+    }
+----
+
+`INSCRIPCIO` es una entitat associativa ja que representa una relació entre diferents entitats (`SOCI` i `SESIO`) i te atributs propis. En aquest cas, necessita les FK de les dues entitats que associa per crear la seva PK composta.
+
+=== Transformació
+
+==== Transformació d'entitats
+.SOCI
+[,TEXT]
+----
+SOCI(numero_soci, nom, cognoms, data_alta, email)
+PK: numero_soci
+UK: email
+----
+
+.SESSIO
+[,TEXT]
+----
+SESSIO(id, data, hora_inici, durada, sala)
+PK: id
+----
+
+.ACTIVITAT
+[,text]
+----
+ACTIVITAT(codi, nom, categoria, maxplaces)
+PK: codi
+----
+==== Transformació de relacions
+.SOCI - SESSIO (M:N)
+Un soci pot inscriure's a moltes sessions i una sessió pot tindre molts socis inscrits.
+Per tant hem de crear una nova entitat anomenada `INSCRIPCIO` per afegir les dues FK, quedaria així:
+[,TEXT]
+----
+INSCRIPCIO(numero_soci, id_sessio, data, estat, assistencia_final)
+PK: (numero_soci, id_sessio)
+FK: numero_soci > SOCI(numero_soci) NOT NULL
+FK: id_sessio > SESSIO(id) NOT NULL
+----
+Al no tenir PK pròpia i ser una entitat associativa, `INSCRIPCIO` es transforma al pas de transformació de relacions.
+
+.ACTIVITAT - SESSIO (1:N)
+Una activitat pot ser programada en diverses sessions, i cada sessió correspon a una única activitat.
+Per transformar aquesta relació la PK de `ACTIVITAT` es transforma en FK de `SESSIO` per tant la entitat es veuria d'aquesta manera:
+
+[,TEXT]
+----
+SESSIO(id, data, hora_inici, durada, sala, codi_activitat)
+PK: id
+FK: codi_activitat > ACTIVITAT(codi) NOT NULL
+----
+==== Model Relacional
+El model relacional final amb totes les transformacions es el següent:
+
+.SOCI
+[,TEXT]
+----
+SOCI(numero_soci, nom, cognoms, data_alta, email)
+PK: numero_soci
+UK: email
+----
+.SESSIO
+[,TEXT]
+----
+SESSIO(id, data, hora_inici, durada, sala, codi_activitat)
+PK: id
+FK: codi_activitat > ACTIVITAT(codi) NOT NULL
+----
+.ACTIVITAT
+[,text]
+----
+ACTIVITAT(codi, nom, categoria, maxplaces)
+PK: codi
+----
+.INSCRIPCIO
+[,TEXT]
+----
+INSCRIPCIO(numero_soci, id_sessio, data, estat, assistencia_final)
+PK: (numero_soci, id_sessio)
+FK: numero_soci > SOCI(numero_soci) NOT NULL
+FK: id_sessio > SESSIO(id) NOT NULL
+----
+
+=== Normalització
+
+==== 1FN
+Tots els atributs de totes les entitats tenen valors atòmics, per tant, la 1FN la compleix.
+
+==== 2FN
+L'única entitat amb clau composta es `INSCRIPCIO`, i tots els atributs no clau (`data`, `estat`, `assistencia_final`) depenen de la clau primaria  de manera plena:
+
+- `data` es la data en la que el soci especific va fer la inscripció a la sessió especifica.
+- `estat` es l'estat de la reserva del soci especific a la sessió especifica.
+- `assistencia_final` es la assistència d'aquest soci específic a aquesta sessió específica.
+
+Per tant tots els atributs, superen els requisits de la 2FN.
+
+==== 3FN
+No trobem cap dependència transitiva de la clau cap a atributs no clau a cap entitat. Superem la 3FN.
+
+==== BCNF
+Finalment la BCNF també es supera ja que a totes les relacions tots determinant de qualsevol dependència funcional no trivial és una clau candidata de la seva respectiva taula.
+
+Una regla de negoci que queda per complir una vegada fet i normalitzat el model relacional, es complir que el nombre d'inscripcions confirmades en una sessió no superi el nombre màxim de places.
+
+Un diagrama ER mostra que una `SESSIO` pot tenir moltes `INSCRIPCIONS`, però no té cap mecanisme per comptar en temps real quantes files s'han inserit ni comparar aquesta quantitat amb la columna `maxplaces`
+
+//#end::2_2s[]

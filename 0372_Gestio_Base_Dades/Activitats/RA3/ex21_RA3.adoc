@@ -1,0 +1,305 @@
+include::Header.adoc[]
+
+=== Crow's Foot
+
+image::ex21_14.png[]
+
+=== Transformació
+
+==== Transformació d'entitats
+
+.PERSONA
+[,text]
+----
+PERSONA(id_persona, dni, nom, adreca, cp, poblacio, provincia, telefon, email)
+PK: id_autor
+UK: dni
+UK: telefon
+UK: email
+----
+
+.ARTICLE
+[,TEXT]
+----
+ARTICLE(titol)
+PK: titol
+----
+
+.SESSIO
+[,TEXT]
+----
+SESSIO(id_sessio, data, hora)
+PK: id_sessio
+----
+
+==== Transformació de relacions
+
+[DISCRETE]
+==== Transformem les dues subclasses de la superclasse persona
+
+.PERSONA - AUTOR (1:1) _solapada parcial_
+[,text]
+----
+AUTOR(id_autor)
+PK: id_autor
+FK: id_autor > PERSONA(id_persona)
+----
+
+.PERSONA - REVISOR (1:1) _solapada parcial_
+[,text]
+----
+REVISOR(id_revisor)
+PK: id_revisor
+FK: id_revisor > PERSONA(id_persona)
+----
+
+[DISCRETE]
+==== Transformem la disjunta total
+
+.ARTICLE - ESTAT (1:1)
+
+A la disjunta total sabem que l'estat només pot ser Acceptat, no acceptat o en revisió, per tant afegim una nova columna estat a la taula d'article
+
+[,TEXT]
+----
+ARTICLE(titol, estat)
+PK: titol
+----
+
+.AUTOR - ARTICLE (M:N)
+
+Un autor pot escriure molts articles, i un article pot estar escrit per més d'un autor, per solucionar la M:N creem una taula associativa.
+
+[,text]
+----
+AUTOR_ARTICLE(id_autor, titol)
+PK: (id_autor, titol)
+FK: id_autor > AUTOR(id_autor)
+FK: titol > ARTICLE(titol)
+----
+
+.SESSIO - ARTICLE (1:N)
+
+Una sessió pot rebre molts articles, mentre que un article s'envia com a màxim a una única sessió. Per solucionar la relació 1:N, propaguem la clau primària de la banda de l'1 (`SESSIO`) cap a la taula de la banda de molts (`ARTICLE`) com a clau forana.
+
+[,text]
+----
+ARTICLE(titol, estat, id_sessio)
+PK: titol
+FK: id_sessio > SESSIO(id_sessio)
+----
+
+.SESSIO - REVISORS (1:1)
+
+Al tenir una relació 1:1 feble, la FK va a la taula que te participació obligatoria, que es Sessio en aquest cas, ja que una sessió sempre ha de tindre un revisor, per tant la taula sessio es modifica:
+
+[,text]
+----
+SESSIO(id_sessio, data, hora, id_revisor)
+PK: id_sessio
+FK: id_revisor > REVISOR(id_revisor)
+----
+
+.REVISOR - ARTICLE (REVISOR - REVISIO) (1:1)
+
+Com la disjunta total de article la hem solucionat com a una nova columna a *ARTICLE* ara Article necessita la FK _id_revisor_, al crear el SQL necessitarem afegir un CHECK per assegurar-nos que revisor no queda null al estar en revisió i queda null al estar en els altres dos estats.
+
+[,text]
+----
+ARTICLE(titol, estat, id_sessio, id_revisor)
+PK: titol
+FK: id_sessio > SESSIO(id_sessio)
+FK: id_revisor > REVISOR(id_revisor)
+----
+
+==== Model Relacional
+
+El model relacional abans de normalitzar queda:
+
+.PERSONA
+[,text]
+----
+PERSONA(id_persona, dni, nom, adreca, cp, poblacio, provincia, telefon, email)
+PK: id_persona
+UK: dni
+UK: telefon
+UK: email
+----
+
+.AUTOR
+[,text]
+----
+AUTOR(id_autor)
+PK: id_autor
+FK: id_autor > PERSONA(id_persona)
+----
+
+.REVISOR
+[,text]
+----
+REVISOR(id_revisor)
+PK: id_revisor
+FK: id_revisor > PERSONA(id_persona)
+----
+
+.ARTICLE
+[,text]
+----
+ARTICLE(titol, estat, id_sessio, id_revisor)
+PK: titol
+FK: id_sessio > SESSIO(id_sessio)
+FK: id_revisor > REVISOR(id_revisor)
+----
+
+.AUTOR_ARTICLE
+[,text]
+----
+AUTOR_ARTICLE(id_autor, titol)
+PK: (id_autor, titol)
+FK: id_autor > AUTOR(id_autor)
+FK: titol > ARTICLE(titol)
+----
+
+.SESSIO
+[,text]
+----
+SESSIO(id_sessio, data, hora, id_revisor)
+PK: id_sessio
+FK: id_revisor > REVISOR(id_revisor)
+----
+
+=== Normalització
+
+==== 1FN
+
+Totes superen la 1FN ja que tots els atributs de totes les taules son atòmics.
+
+==== 2FN
+
+Tenim només una taula amb clau composta primaria, i com que només te aquests atributs, també passen totes la 2FN
+
+.AUTOR_ARTICLE
+[,text]
+----
+AUTOR_ARTICLE(id_autor, titol)
+PK: (id_autor, titol)
+FK: id_autor > AUTOR(id_autor)
+FK: titol > ARTICLE(titol)
+----
+
+==== 3FN
+
+La 3FN de PERSONA, ens dona un problema, ja que tenim dependències transitives.
+
+.PERSONA
+[,text]
+----
+PERSONA(id_persona, dni, nom, adreca, cp, poblacio, provincia, telefon, email)
+PK: id_persona
+UK: dni
+UK: telefon
+UK: email
+----
+
+Població i província depenen del codi postal, per tant hem de crear una nova taula, quedaria així:
+
+.CODI_POSTAL
+[,TEXT]
+----
+CODI_POSTAL(cp, poblacio, provincia)
+PK: cp
+----
+
+I persona rep cp com a FK, i s'elimina població i provincia.
+
+.PERSONA
+[,text]
+----
+PERSONA(id_persona, dni, nom, adreca, cp, telefon, email)
+PK: id_persona
+FK: cp > CODI_POSTAL(cp)
+UK: dni
+UK: telefon
+UK: email
+----
+
+==== BCNF
+
+La forma normal de Boyce-Codd ens demana que a qualsevol dependència funcional no trivial, tot determinant sigui superclau, i com podem veure totes les dependencies no trivials compleixen aixó, per tant ens trobem a la BCNF.
+
+Una vegada normalitzades les taules queden així:
+
+.PERSONA
+[,text]
+----
+PERSONA(id_persona, dni, nom, adreca, cp, telefon, email)
+PK: id_persona
+FK: cp > CODI_POSTAL(cp)
+UK: dni
+UK: telefon
+UK: email
+----
+
+.CODI_POSTAL
+[,TEXT]
+----
+CODI_POSTAL(cp, poblacio, provincia)
+PK: cp
+----
+
+.AUTOR
+[,text]
+----
+AUTOR(id_autor)
+PK: id_autor
+FK: id_autor > PERSONA(id_persona)
+----
+
+.REVISOR
+[,text]
+----
+REVISOR(id_revisor)
+PK: id_revisor
+FK: id_revisor > PERSONA(id_persona)
+----
+
+.ARTICLE
+[,text]
+----
+ARTICLE(titol, estat, id_sessio, id_revisor)
+PK: titol
+FK: id_sessio > SESSIO(id_sessio)
+FK: id_revisor > REVISOR(id_revisor)
+----
+
+.AUTOR_ARTICLE
+[,text]
+----
+AUTOR_ARTICLE(id_autor, titol)
+PK: (id_autor, titol)
+FK: id_autor > AUTOR(id_autor)
+FK: titol > ARTICLE(titol)
+----
+
+.SESSIO
+[,text]
+----
+SESSIO(id_sessio, data, hora, id_revisor)
+PK: id_sessio
+FK: id_revisor > REVISOR(id_revisor)
+----
+
+
+==== SQL
+
+[,SQL]
+----
+include::./dumps/ex21_RA3.sql
+----
+
+==== DUMP MariaDB
+
+[,SQL]
+----
+include::./dumps/mariadb_ex21_RA3.sql
+----

@@ -1,0 +1,503 @@
+
+//#tag::3_1[]
+
+== Reserva de tutories
+
+Un institut ofereix tutories de reforç acadèmic. Cal registrar alumnes, tutors, assignatures i reserves de tutoria.
+
+De cada alumne es vol guardar l’identificador, el nom, els cognoms i el correu electrònic.
+
+De cada tutor es vol guardar l’identificador, el nom, el correu electrònic i la modalitat de treball (presencial o remot).
+
+De cada assignatura es guarda el codi, el nom i el nivell.
+
+Un alumne pot fer zero, una o moltes reserves al llarg del curs.
+
+Cada reserva correspon a un únic alumne, un únic tutor i una única assignatura.
+
+Un tutor pot atendre zero, una o moltes reserves.
+
+Una assignatura pot aparèixer en zero, una o moltes reserves.
+
+De cada reserva cal desar la data, l’hora d’inici, la durada prevista, el canal (aula o videoconferència) i l’estat (pendent, confirmada, cancel·lada o realitzada).
+
+. Identifica les entitats, els atributs i les claus identificadores.
+. Decideix si RESERVA és una relació simple o una entitat associativa i justifica-ho.
+. Genera un diagrama ER en notació Crow’s Foot mitjançant un bloc Mermaid erDiagram.
+. Reflecteix les cardinalitats indicades per l’enunciat.
+
+=== Model Relacional
+
+image::image2.png[]
+
+|===
+|Relació |Determinants de les dependències funcionals |Forma normal final
+
+|ALUMNE
+|id_alumne; email si és UNIQUE NOT NULL
+|BCNF
+
+|TUTOR
+|id_tutor; email si és UNIQUE NOT NULL
+|BCNF
+
+|ASSIGNATURA
+|codi_assignatura
+|BCNF
+
+|RESERVA
+|id_reserva
+|BCNF
+|===
+
+=== SQL
+
+Crea la base de dades i diccionari de dades
+
+//#end::3_1[]
+
+//#tag::3_2[]
+
+
+== Activitats d’un centre esportiu
+
+Un centre esportiu municipal gestiona socis, activitats dirigides, sessions i inscripcions.
+
+De cada soci cal guardar el número de soci, el nom, els cognoms, la data d’alta i el correu electrònic.
+
+De cada activitat es guarda el codi, el nom, la categoria i el nombre màxim de places.
+
+Una activitat pot programar-se en diverses sessions; cada sessió correspon a una única activitat.
+
+De cada sessió cal registrar un identificador, la data, l’hora d’inici, la durada i la sala.
+
+Un soci es pot inscriure a moltes sessions i una sessió pot tenir molts socis inscrits.
+
+De cada inscripció cal guardar la data d’inscripció, l’estat (confirmada, llista_espera o cancel·lada) i l’assistència final.
+
+Una sessió pot existir encara que no tingui cap inscripció. Un soci pot existir encara que no s’hagi inscrit a cap sessió.
+
+. Identifica les relacions 1:N i M:N.
+. Resol la relació M:N amb una entitat associativa.
+. Dibuixa el diagrama ER Crow’s Foot en Mermaid, incloent-hi atributs, PK i FK.
+. Indica una regla de negoci que no quedi completament garantida només amb el diagrama.
+
+
+
+=== Model Relacional
+
+image::image3.png[]
+
+|===
+|Relació |Determinant de les dependències funcionals conegudes |Forma normal final
+
+|SOCI
+|id_soci; email si és UNIQUE NOT NULL
+|BCNF
+
+|ACTIVITAT
+|codi_activitat
+|BCNF
+
+|SESSIO
+|id_sessio
+|BCNF
+
+|INSCRIPCIO
+|(id_soci, id_sessio)
+|BCNF
+|===
+
+=== SQL
+
+Crea la base de dades i diccionari de dades
+
+//#end::3_2[]
+
+//#tag::3_3[]
+
+== Comandes
+
+Considera el diagrama següent:
+
+image::image4.png[]
+
+
+
+. Transforma el diagrama en un esquema relacional.
+. Indica la PK de cada relació.
+. Indica totes les FK i la relació que referencien.
+. Decideix la PK de LINIA_COMANDA i justifica-la.
+. Indica quins camps haurien de ser NOT NULL.
+. Proposa accions referencials raonables per a les FK.
+
+
+
+=== Model Relacional
+image::image5.png[]
+
+=== SQL
+
+Crea la base de dades i diccionari de dades
+
+//#end::3_3[]
+
+//#tag::3_4[]
+
+== Projectes i supervisió
+
+Considera el diagrama següent:
+
+image::image6.png[]
+
+. Transforma el diagrama a relacions.
+. Resol correctament la relació recursiva de supervisió.
+. Resol la relació M:N entre EMPLEAT i PROJECTE.
+. Indica PK, FK, nul·labilitat i dues restriccions UNIQUE o CHECK que consideris útils.
+. Explica quin valor pot tenir id_cap per a la persona situada al màxim nivell de l’organització.
+
+
+
+=== Model Relacional
+
+image::image7.png[]
+
+
+=== SQL
+
+Crea la base de dades i diccionari de dades
+
+//#end::3_4[]
+
+//#tag::3_5[]
+
+== Inscripcions en edicions de cursos
+
+Una aplicació ha començat emmagatzemant les inscripcions en aquesta relació:
+
+[,text]
+
+INSCRIPCIO_BRUTA(
+id_alumne,
+nom_alumne,
+email_alumne,
+id_edicio,
+data_inici_edicio,
+id_curs,
+nom_curs,
+preu_base,
+id_professor,
+nom_professor,
+data_inscripcio,
+import_aplicat
+)
+
+Suposa les dependències funcionals següents:
+
+[,text]
+
+id_alumne -> nom_alumne, email_alumne
+id_edicio -> data_inici_edicio, id_curs, id_professor
+id_curs -> nom_curs, preu_base
+id_professor -> nom_professor
+(id_alumne, id_edicio) -> data_inscripcio, import_aplicat
+
+. Indica una clau candidata de INSCRIPCIO_BRUTA.
+. Determina si la relació compleix 1FN i justifica-ho.
+. Detecta les dependències parcials i transitives.
+. Explica una anomalia d’inserció, una de modificació i una d’esborrat.
+. Descompon la relació fins a BCNF.
+. Per a cada relació resultant, indica la PK i les FK necessàries.
+. Justifica que les relacions resultants compleixen BCNF.
+
+
+
+=== Model Relacional
+
+image::image8.png[]
+
+=== SQL
+
+Crea la base de dades i diccionari de dades
+
+//#end::3_5[]
+
+//#tag::3_6[]
+
+== Docència i grups
+
+Una escola registra l’assignació de professorat a grups amb la relació següent:
+
+[,text]
+
+DOCENCIA_BRUTA(
+id_professor,
+nom_professor,
+id_assignatura,
+nom_assignatura,
+id_grup,
+aula
+)
+
+Es coneixen aquestes regles de negoci:
+
+Cada professor imparteix una única assignatura durant el curs acadèmic considerat.
+
+Un grup rep una única docència per a cada assignatura.
+
+Un professor pot impartir la seva assignatura a diversos grups.
+
+L’aula queda determinada per la combinació d’assignatura i grup.
+
+El nom d’un professor depèn del seu identificador i el nom d’una assignatura depèn del seu identificador.
+
+Les dependències funcionals són:
+
+[,text]
+
+id_professor -> nom_professor, id_assignatura
+id_assignatura -> nom_assignatura
+(id_assignatura, id_grup) -> id_professor, aula
+
+. Troba totes les claus candidates de DOCENCIA_BRUTA.
+. Indica si la relació és en 1FN i justifica-ho.
+. Normalitza fins a 3FN.
+. Demostra que la relació de docència obtinguda en 3FN no està en BCNF.
+. Descompon el model fins a BCNF.
+. Indica si la descomposició a BCNF preserva totes les dependències funcionals de manera directa. Explica la conseqüència pràctica.
+
+
+
+=== Model Relacional
+
+image::image9.png[]
+
+=== SQL
+
+Crea la base de dades i diccionari de dades
+
+//#end::3_6[]
+
+//#tag::3_7[]
+
+== Centre de formació
+
+Un centre de formació ofereix cursos en diferents edicions.
+
+. Una edició concreta té dates, una aula i un professor responsable.
+. Els alumnes es poden matricular en diverses edicions.
+. Cada matrícula pot tenir una qualificació final, però encara no en tindrà si l'edició no ha acabat.
+
+
+
+=== Model Relacional
+
+image::image10.png[]
+
+|===
+|Relació |Clau primària |Claus foranes |Forma normal final
+
+|CURS
+|id_curs
+|No en té
+|BCNF
+
+|PROFESSOR
+|id_professor
+|No en té
+|BCNF
+
+|AULA
+|id_aula
+|No en té
+|BCNF
+
+|EDICIO
+|id_edicio
+|id_curs -> CURS(id_curs) +
+id_professor -> PROFESSOR(id_professor) +
+id_aula -> AULA(id_aula)
+|BCNF
+
+|ALUMNE
+|id_alumne
+|No en té
+|BCNF
+
+|MATRICULA
+|id_matricula
+|id_edicio -> EDICIO(id_edicio) +
+id_alumne -> ALUMNE(id_alumne)
+|BCNF
+|===
+
+=== SQL
+
+Crea la base de dades i diccionari de dades
+
+//#end::3_7[]
+
+//#tag::3_8[]
+
+== Botiga en línia
+
+Una botiga en línia ven productes classificats en categories.
+
+. Cada comanda pertany a un client i conté una o més línies.
+. Cada línia identifica el producte venut, la quantitat i el preu unitari aplicat en el moment de la compra.
+. El preu unitari de la línia es conserva perquè el preu actual del producte pot canviar posteriorment.
+
+
+
+=== Model Relacional
+
+image::image11.png[]
+
+
+|===
+|Relació |Clau primària |Claus foranes |Forma normal final
+
+|CATEGORIA
+|id_categoria
+|No en té
+|BCNF
+
+|CLIENT
+|id_client
+|No en té
+|BCNF
+
+|PRODUCTE
+|id_producte
+|id_categoria -> CATEGORIA(id_categoria)
+|BCNF
+
+|COMANDA
+|id_comanda
+|id_client -> CLIENT(id_client)
+|BCNF
+
+|LINIA_COMANDA
+|(id_comanda, num_linia)
+|id_comanda -> COMANDA(id_comanda) +
+id_producte -> PRODUCTE(id_producte)
+|BCNF
+|===
+
+=== SQL
+
+Crea la base de dades i diccionari de dades
+
+//#end::3_8[]
+
+//#tag::3_9[]
+
+== Centre mèdic
+
+Un centre mèdic organitza visites de pacients amb metges.
+
+. Cada metge pertany a una especialitat.
+. Un pacient pot tenir diverses visites i un metge pot atendre moltes visites.
+. Cada visita pot rebre un diagnòstic clínic codificat; aquest diagnòstic és opcional mentre la visita encara no s'ha tancat.
+
+
+
+=== Model Relacional
+
+image::image12.png[]
+
+|===
+|Relació |Clau primària |Claus foranes |Forma normal final
+
+|ESPECIALITAT
+|id_especialitat
+|No en té
+|BCNF
+
+|METGE
+|id_metge
+|id_especialitat -> ESPECIALITAT(id_especialitat)
+|BCNF
+
+|PACIENT
+|id_pacient
+|No en té
+|BCNF
+
+|DIAGNOSTIC
+|codi_diagnostic
+|No en té
+|BCNF
+
+|VISITA
+|id_visita
+|id_pacient -> PACIENT(id_pacient) +
+id_metge -> METGE(id_metge) +
+codi_diagnostic -> DIAGNOSTIC(codi_diagnostic)
+|BCNF
+|===
+
+=== SQL
+
+Crea la base de dades i diccionari de dades
+
+//#end::3_9[]
+
+//#tag::3_10[]
+
+== Activitats extraescolars
+
+Una associació gestiona activitats extraescolars.
+
+. Cada activitat pot tenir diversos grups en dies i franges diferents.
+. Cada grup té un monitor responsable i pot rebre moltes inscripcions.
+. Cada infant pot inscriure's en diferents grups, però només una vegada a cada grup.
+. El contacte principal és una persona adulta responsable de l'infant.
+
+
+
+=== Model Relacional
+
+image::image13.png[]
+
+|===
+|Relació |Clau primària |Claus foranes |Forma normal final
+
+|ACTIVITAT
+|id_activitat
+|No en té
+|BCNF
+
+|MONITOR
+|id_monitor
+|No en té
+|BCNF
+
+|RESPONSABLE
+|id_responsable
+|No en té
+|BCNF
+
+|INFANT
+|id_infant
+|id_responsable -> RESPONSABLE(id_responsable)
+|BCNF
+
+|GRUP
+|id_grup
+|id_activitat -> ACTIVITAT(id_activitat) +
+id_monitor -> MONITOR(id_monitor)
+|BCNF
+
+|INSCRIPCIO
+|(id_infant, id_grup)
+|id_infant -> INFANT(id_infant) +
+id_grup -> GRUP(id_grup)
+|BCNF
+|===
+
+=== SQL
+
+Crea la base de dades i diccionari de dades
+
+//#end::3_10[]

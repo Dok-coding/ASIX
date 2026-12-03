@@ -1,0 +1,77 @@
+include::Header.adoc[]
+
+== Reserva de tutories
+
+[mermaid.target-er2_1]
+----
+erDiagram
+    Alumne o{--|| Reserva : Fa
+    Alumne {
+        string Identificador 
+        string Nom
+        string Cognoms
+        string correu_electronic
+    }
+    
+    Reserva 
+    Reserva {
+        int orderNumber
+        string deliveryAddress
+    }
+    
+    Tutor o{--|| Reserva : Aten
+    Tutor {
+        string Identificador
+        string Nom
+        string correu_electronic
+    }
+    
+    Asignatura o{--|| Reserva : Aten
+    Asignatura {
+        string productCode
+        int quantity
+        float pricePerUnit
+    }
+----
+
+== Activitats d’un centre esportiu
+
+[mermaid.target-er2_2]
+----
+erDiagram
+    Activitat ||--o{ Sessió : Programada
+    Soci o{--o{ Sessió : Inscriure
+    Inscripció
+    
+    Soci {
+        string Num_Soci PK
+        string Nom
+        string Cognoms
+        date Alta
+        string mail UK
+    }
+    
+    Activitat {
+        int codi PK
+        string Nom
+        string Categoria
+        int Places
+    }
+    
+
+    Sessió {
+        string Identificador PK
+        Date data
+        string inici
+        string durada
+        int Sala
+    }
+    
+    Inscripció {
+        int Num_Soci PK,FK
+        int Codi PK,FK
+        date Alta
+        string Estat
+        string assistenciaFinal
+    }
+----

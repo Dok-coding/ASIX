@@ -1,0 +1,213 @@
+include::/dades/docs-site/docs/modules/ROOT/RA1i2/Header.adoc[]
+
+//#tag::2_8s[]
+
+=== Crow's Foot
+
+[mermaid,target=2_8]
+----
+erDiagram
+    CATEGORIA ||..o{ PRODUCTE : classifica
+    CLIENT ||..o{ COMANDA : realitza
+    COMANDA ||--o{ LINIA_COMANDA : conte
+    PRODUCTE ||..o{ LINIA_COMANDA : inclos_a
+
+    CATEGORIA {
+        int id_categoria PK
+        string nom
+    }
+
+    PRODUCTE {
+        int id_producte PK
+        string nom
+        decimal preu_actual
+    }
+
+    CLIENT {
+        int id_client PK
+        string nom
+        string email UK
+    }
+
+    COMANDA {
+        int id_comanda PK
+        date data_comanda
+        string estat
+    }
+
+    LINIA_COMANDA {
+        int num_linia PK
+        int quantitat
+        decimal preu_aplicat
+    }
+----
+
+=== Transformació
+
+==== Transformació d'entitats
+
+.CATEGORIA
+[,TEXT]
+----
+CATEGORIA(id_categoria, nom)
+PK: id_categoria
+----
+
+.PRODUCTE
+[,text]
+----
+PRODUCTE(id_producte, nom, preu_actual)
+PK: id_producte
+----
+
+.CLIENT
+[,TEXT]
+----
+CLIENT(id_client, nom, email)
+PK: id_client
+UK: email
+----
+
+.COMANDA
+[,TEXT]
+----
+COMANDA (id_comanda, data_comanda, estat)
+PK: id_comanda
+----
+
+==== Transformació de relacions
+
+.CATEGORIA - PRODUCTE (1:N)
+La PK `id_categoria` s'injecta a `PRODUCTE` com a FK:
+
+.PRODUCTE
+[,text]
+----
+PRODUCTE(id_producte, id_categoria, nom, preu_actual)
+PK: id_producte
+FK: id_categoria > CATEGORIA(id_categoria)
+----
+
+.CLIENT - COMANDA (1:N)
+La PK `id_client` s'injecta a `COMANDA` com a FK:
+
+.COMANDA
+[,TEXT]
+----
+COMANDA (id_comanda, data_comanda, estat, id_client)
+PK: id_comanda
+FK: id_client > CLIENT(id_client)
+----
+
+.COMANDA - PRODUCTE (M:N via LINIA_COMANDA)
+S'estableix la relació associativa feble `LINIA_COMANDA`:
+
+.LINIA_COMANDA
+[,TEXT]
+----
+LINIA_COMANDA(id_comanda, id_producte, num_linia, quantitat, preu_aplicat)
+PK: (id_comanda, num_linia)
+UK: id_producte
+FK: id_comanda > COMANDA(id_comanda)
+FK: id_producte > PRODUCTE(id_producte)
+----
+
+==== Model Relacional
+
+.LINIA_COMANDA
+[,TEXT]
+----
+LINIA_COMANDA(id_comanda, id_producte, num_linia, quantitat, preu_aplicat)
+PK: (id_comanda, num_linia)
+UK: id_producte
+FK: id_comanda > COMANDA(id_comanda)
+FK: id_producte > PRODUCTE(id_producte)
+----
+
+.CLIENT
+[,TEXT]
+----
+CLIENT(id_client, nom, email)
+PK: id_client
+UK: email
+----
+
+.COMANDA
+[,TEXT]
+----
+COMANDA (id_comanda, data_comanda, estat, id_client)
+PK: id_comanda
+FK: id_client > CLIENT(id_client)
+----
+
+.PRODUCTE
+[,text]
+----
+PRODUCTE(id_producte, id_categoria, nom, preu_actual)
+PK: id_producte
+FK: id_categoria > CATEGORIA(id_categoria)
+----
+
+.CATEGORIA
+[,TEXT]
+----
+CATEGORIA(id_categoria, nom)
+PK: id_categoria
+----
+
+=== Normalització
+
+==== 1FN
+Tots els atributs de totes les entitats són atòmics. Es compleix la 1FN.
+
+==== 2FN
+L'única entitat amb clau primària composta és `LINIA_COMANDA`, i els atributs no clau depenen completament de `(id_comanda, num_linia)`. Es compleix la 2FN.
+
+==== 3FN
+`preu_aplicat` es manté a `LINIA_COMANDA` per preservar l'historial comercial i no depèn transitivament de `PRODUCTE.preu_actual`. Es compleix la 3FN.
+
+==== BCNF
+En totes les relacions, tots els determinants són claus candidates. Es compleix BCNF.
+
+.LINIA_COMANDA
+[,TEXT]
+----
+LINIA_COMANDA(id_comanda, id_producte, num_linia, quantitat, preu_aplicat)
+PK: (id_comanda, num_linia)
+UK: id_producte
+FK: id_comanda > COMANDA(id_comanda)
+FK: id_producte > PRODUCTE(id_producte)
+----
+
+.CLIENT
+[,TEXT]
+----
+CLIENT(id_client, nom, email)
+PK: id_client
+UK: email
+----
+
+.COMANDA
+[,TEXT]
+----
+COMANDA (id_comanda, data_comanda, estat, id_client)
+PK: id_comanda
+FK: id_client > CLIENT(id_client)
+----
+
+.PRODUCTE
+[,text]
+----
+PRODUCTE(id_producte, id_categoria, nom, preu_actual)
+PK: id_producte
+FK: id_categoria > CATEGORIA(id_categoria)
+----
+
+.CATEGORIA
+[,TEXT]
+----
+CATEGORIA(id_categoria, nom)
+PK: id_categoria
+----
+
+//#end::2_8s[]

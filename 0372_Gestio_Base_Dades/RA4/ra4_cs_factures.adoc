@@ -1,0 +1,7 @@
+=== Base de dades `factures`
+
+==== Mostra el codi, la descripció, el preu, l'estoc i l'estoc mínim dels articles de `articles` amb estoc inferior a l'estoc mínim.
+==== Mostra el codi i el nom de tots els clients de `clients`, ordenats alfabèticament pel nom.
+==== Mostra el codi, la data, l'IVA i el descompte de totes les factures de `factures`, ordenades per data descendent.
+==== Mostra el codi de factura, el número de línia, la quantitat, el preu i el descompte de les files de `linees` amb una quantitat superior a 1.
+

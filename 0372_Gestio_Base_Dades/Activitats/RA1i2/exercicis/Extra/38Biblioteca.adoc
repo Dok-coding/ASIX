@@ -1,0 +1,79 @@
+/ para que sea una tabla sql [,sql]
+
+
+include::/dades/docs-site/docs/modules/ROOT/pages/Header.adoc[]
+plantilla[mermaid, target="actividad_numero", format="png"]
+
+= Biblioteca
+== Enunciat
+
+Una biblioteca municipal gestiona llibres, autors, exemplars físics, persones usuàries i préstecs.
+
+Un llibre pot tenir més d’un autor i un autor pot haver escrit més d’un llibre. Cada exemplar correspon a un únic llibre.
+
+Un préstec correspon a un exemplar i a una persona usuària.
+
+=== Plataforma de gestió de projectes i hores
+
+Una biblioteca necessita gestionar:
+
+* llibres identificats per ISBN;
+* autors;
+* exemplars físics de cada llibre;
+* socis que poden fer préstecs;
+* préstecs d’un exemplar a un soci;
+* la data de préstec, la data prevista de retorn i la data real de retorn.
+
+Regles de negoci:
+
+1. Un llibre pot tenir diversos autors i un autor pot haver escrit diversos llibres.
+2. Cada exemplar pertany a un únic llibre.
+3. Un préstec correspon a un únic exemplar i a un únic soci.
+4. Un exemplar no pot tenir dos préstecs oberts simultàniament.
+5. La data prevista de retorn no pot ser anterior a la data de préstec.
+6. Un ISBN no s’ha d’esborrar si existeixen exemplars associats.
+
+=== Taula Mermaid
+
+[mermaid, target="MERMAID_BIBLIO", format="png"]
+----
+erDiagram
+    EXEMPLAR ||..o{ PRESTEC : ""
+    SOCI ||..o{ PRESTEC : ""
+    LLIBRE ||--|{ EXEMPLAR : ""
+    LLIBRE }|--|{ AUTOR : ""
+    
+    
+    
+    
+    PRESTEC{
+    int id_prestec PK
+    string exemplar
+    int data_prestec
+    int dara_prevista_retorn
+    int data_retorn_real
+    }
+    AUTOR{
+    int id_autor PK
+    string nom
+    string cognom
+    }
+    EXEMPLAR{
+    int id_exemplar PK
+    string codi_barres UK
+    string estat
+    }
+    LLIBRE{
+    int ISBN PK
+    string autor
+    int exemplars_fisics 
+    }
+    SOCI{
+    int id_soci PK
+    sting nom
+    string cognom
+    string mail UK
+    int data
+    int alta
+    }
+----

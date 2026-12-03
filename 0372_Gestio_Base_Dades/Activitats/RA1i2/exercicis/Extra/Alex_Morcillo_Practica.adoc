@@ -1,0 +1,146 @@
+include::/dades/docs-site/docs/modules/ROOT/pages/Header.adoc[]
+plantilla[mermaid, target="actividad_numero", format="png"]
+
+== Enunciat activitat 1
+=== Plataforma de gestió de projectes i hores
+
+* Una empresa de desenvolupament de programari necessita gestionar clients, empleats, projectes, sprints, tasques, etiquetes, assignacions i registres d'hores.
+
+** Un projecte pertany a un client i té una persona responsable.
+
+** Cada projecte pot tenir diversos sprints; el número d'un sprint només és únic dins del projecte.
+
+** Una tasca pertany a un projecte i pot quedar sense sprint inicialment.
+
+** Una tasca pot estar assignada a diversos empleats, i cada empleat pot registrar hores únicament en tasques que té assignades.
+
+== Taula Mermaid
+[mermaid, target="11_1", format="png"]
+----
+erDiagram
+    PROJECTE ||--o{ SPRINT : "te"
+    SPRINT |o--|{ TASCA : "pot tindre"
+    TASCA }|--|| EMPLEAT : "fa"
+    EMPLEAT ||--o{ REGISTRE : "es registra a"
+    PROJECTE }o--|| CLIENT : "pertany"
+    PROJECTE ||--|| RESPONSABLE : "te un"
+    
+    CLIENT {
+        int id PK
+        string nom
+    }
+    EMPLEAT {
+        int id PK
+        string nom
+    }
+    PROJECTE {
+        int id PK
+        int id_client FK
+        int id_sprint FK
+        int id_responsable FK
+        int id_empleat FK
+    }
+    SPRINT {
+        int id PK
+        int id_tasca FK
+        var estat
+    }
+    TASCA {
+        int id PK
+        int id_empleat FK
+    }
+    REGISTRE {
+        int id_empleat PK,FK
+        int id_tasca PK,FK
+        date data
+        date hora
+    }
+    RESPONSABLE {
+        int id PK
+        int id_tasca FK
+    }
+    PERSONA {
+        int id PK
+    }
+----
+
+== Versió suposadament correcta (fet a casa)
+
+[mermaid, target="11_2", format="png"]
+----
+erDiagram
+    PERSONA ||--|| CLIENT : "és un"
+    PERSONA ||--|| EMPLEAT : "és un"
+    CLIENT ||..o{ PROJECTE : "té"
+    EMPLEAT ||..o{ PROJECTE : "és responsable de"
+    PROJECTE ||--|{ SPRINT : "es divideix en"
+    PROJECTE ||--o{ TASCA : "pertany"
+    SPRINT |o--o{ TASCA : "inclou"
+    TASCA ||--o{ ASSIGNACIO : "s'assigna a"
+    EMPLEAT ||--o{ ASSIGNACIO : "rep"
+    ASSIGNACIO ||--o{ REGISTRE_HORES : "té un"
+
+    PERSONA {
+        int id_persona PK
+        string nom
+    }
+    
+    CLIENT {
+    }
+    
+    EMPLEAT {
+    }
+
+    PROJECTE {
+        int id_projecte PK
+        int id_client FK
+        int id_responsable FK
+        string nom
+        string codi_projecte
+    }
+    
+    SPRINT {
+        int id_projecte PK,FK
+        int num_sprint PK
+        string estat
+    }
+    
+    TASCA {
+        int id_tasca PK
+        int id_projecte FK
+        string descripcio
+    }
+    
+    ASSIGNACIO {
+        int id_tasca PK,FK
+        int id_empleat PK,FK 
+    }
+    
+    REGISTRE_HORES {
+        int id_registre PK
+        int id_tasca FK
+        int id_empleat FK 
+        date data
+        decimal hores
+    }
+----
+
+== Normalització
+[%hardbreaks]
+CLIENT(id, nom)
+EMPLEAT(id, nom)
+PROJECTE(id, id_client, id_sprint, id_responsable, id_empleat)
+SPRINT(id, id_tasca, estat)
+TASCA(id, id_empleat)
+REGISTRE(id_empleat, id_tasca, data, hora)
+RESPONSABLE(id, id_tasca)
+[%hardbreaks]
+PK CLIENT: id
+PK EMPLEAT: id
+PK PROJECTE: id
+PK SPRINT: id
+PK TASCA: id
+PK REGISTRE: (id_empleat, id_tasca)
+PK RESPONSABLE: id
+[%hardbreaks]
+FK 

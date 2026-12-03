@@ -1,0 +1,11 @@
+=== Base de dades `world`
+==== Nom de les poblacions d'espanya amb mes d'un milió d'habitants
+==== Nom del país amb menys habitats d'Europa
+==== Nom dels paisos d'Europe amb mes 30 milions d'habitants
+==== Nom local dels països que es troben al continent Europeu, llistat descendent
+==== Les 10 ciutats més poblades del món, amb la seva població
+==== Llistat ordenat alfabèticament dels llenguatges que son parlats per més del 98% de la població dels seus països
+==== Mostra el codi, el nom, el continent i la població de tots els països de la taula `Country`, ordenats alfabèticament pel nom.
+==== Mostra el nom, el districte i la població de les ciutats de `City` que tenen una població igual o superior a 1.000.000 d'habitants.
+==== Mostra el nom i la forma de govern dels països que no tenen any d'independència informat (`IndepYear` és `NULL`).
+==== Mostra el país, la llengua i el percentatge de parlants de les llengües oficials de `CountryLanguage`, ordenant el resultat de major a menor percentatge.

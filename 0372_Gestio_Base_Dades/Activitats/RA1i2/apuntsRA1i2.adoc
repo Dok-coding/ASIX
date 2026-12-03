@@ -1,0 +1,445 @@
+include::/dades/docs-site/docs/modules/ROOT/RA1i2/Header.adoc[]
+
+//#tag::apunts[]
+Aquests apunts son la combinació de tots els apunts presos a nota i al PC, tota la informació resumida a aquest document es part dels apunts que he pres a classe, juntament amb apunts que he pres a casa estudiant amb el PDF de referencia, tutorials de YouTube, i fòrums diferents.
+
+Per donar crèdits, alguns dels vídeos i canals que he vist i mes útils m'han resultat son
+
+- https://www.youtube.com/watch?v=ztHopE5Wnpc&t=21069s[Database Design Course - Learn how to design and plan a database for beginners] Un curs de 8h que explica en detall el disseny de bases de dades
+
+- https://www.youtube.com/watch?v=mf_PbWPo7VM[Lec-30: Boyce Codd Normal Form #BCNF #DBMS #Normalization with best examples] Un vídeo curt sobre Boyce-Codd
+
+- https://www.youtube.com/@decomplexify[Decomplexify] Un dels canals de YouTube que mes he mirat, videotutorials en detall de tot ho que te a veure amb el model relacional.
+
+- https://www.youtube.com/watch?v=lWX5mk2adrg&t=311s[From Idea to Production-Ready Database Design (No More Mistakes!)] Un dels millors vídeos "curts" que he trobat per entendre el perquè del model Entitat Relació/Crow's Foot, Model Relacional, Normalització i tot el procés per crear una base de dades de manera correcta
+
+- https://www.youtube.com/@Informaticosinlimites[Informatico sin limites] L'únic canal en Castellà que he trobat que explica de manera dinàmica els conceptes de Bases de dades.
+
+* https://www.youtube.com/watch?v=1PJLDStZVlo[Que Son Las DEPENDENCIAS FUNCIONALES en Base De Datos | ❤ BIEN Explicado!]
+* https://www.youtube.com/watch?v=rbeW4to0Yfc[Forma Normal Boyce Codd con EJEMPLOS ✔ | BCFN Base de Datos BIEN EXPLICADO] Aquests dos vídeos son els que més m'han ajudat de tots els que te al seu canal.
+
+//#tag::ra1_notes[]
+
+== RA1. Reconeix els elements de les bases de dades analitzant les seves funcions i valorant la utilitat dels sistemes gestors.
+
+=== Evolució dels Sistemes d'Informació: Del fitxer tradicional al SGBD
+En els inicis de la informàtica, la informació s'emmagatzemava mitjançant **fitxers tradicionals independents** (com fitxers de text o fulls de càlcul associats directament a un programa concret). Aquest enfocament presentava greus inconvenients que van motivar l'aparició dels **Sistemes Gestors de Bases de Dades (SGBD)**:
+
+* **Redundància de dades**: Les mateixes dades s'emmagatzemaven duplicades en diferents fitxers d'aplicacions diferents.
+* **Inconsistència de dades**: Quan una dada canviava en un fitxer, no s'actualitzava automàticament als altres, generant informació contradictòria.
+* **Aïllament de les dades**: Com que les dades estaven en formatats de fitxer diferents i disperses, era molt difícil extreure informació combinada.
+* **Dificultat d'accés i desenvolupament**: Qualsevol nova consulta o informe requeria escriure un nou programa des de zero.
+* **Inflexibilitat i falta de seguretat centralitzada**: No hi havia un control unificat sobre qui podia veure o modificar cada dada, ni protecció contra accessos simultanis o fallades del sistema.
+
+Un **Sistema Gestor de Bases de Dades (SGBD / DBMS)** és un conjunt de programari especialitzat que actua com a interfície centralitzada entre la base de dades física, els usuaris i les aplicacions, garantint l'accés eficient, segur i organitzat a la informació.
+
+=== Arquitectura de tres nivells (ANSI/SPARC) i Independència de Dades
+Per aïllar les aplicacions dels detalls de com s'emmagatzemen les dades al disc, l'arquitectura estàndard ANSI/SPARC defineix **tres nivells d'abstracció**:
+
+1. **Nivell Intern o Físic**: Descriu com s'emmagatzemen realment les dades al suport físic (estructures de fitxers, índexs, mètodes d'accés, blocs de disc). És el nivell més proper al maquinari.
+2. **Nivell Conceptual**: Descriu la llista completa de dades emmagatzemades a la base de dades i les relacions entre elles (l'esquema lògic global: entitats, atributs, relacions i restriccions d'integritat). És la visió unificada de tota l'organització.
+3. **Nivell Extern o Vistes**: Descriu la visió parcial de la base de dades adaptada a cada usuari o grup d'usuaris. Cada usuari veu només la informació rellevant per a la seva tasca i se li oculten la resta de dades per seguretat.
+
+[DISCRETE]
+==== Independència de Dades
+L'arquitectura de tres nivells proporciona dos tipus d'independència fonamentals:
+
+* **Independència Física de Dades**: Capacitat de modificar l'esquema intern (per exemple, afegir un índex o canviar de disc dur) sense haver de modificar l'esquema conceptual ni les aplicacions existents.
+* **Independència Lògica de Dades**: Capacitat de modificar l'esquema conceptual (per exemple, afegir un nou atribut o una nova taula) sense haver de canviar els esquemes externs (vistes) ni els programes d'usuari que no utilitzen aquests nous elements.
+
+=== Avantatges i Funcions Principals d'un SGBD
+Un SGBD modern ofereix una sèrie de funcions essencials per a la gestió empresarial:
+
+* **Control centralitzat de la redundància**: Les dades s'emmagatzemen una sola vegada, evitant la duplicitat i garantint la consistència.
+* **Compartició de dades**: Múltiples usuaris i programes poden accedir simultàniament a les mateixes dades.
+* **Control de concurrència i transaccions**: Garanteix que quan diversos usuaris intenten accedir o modificar la mateixa dada alhora, l'operació es faci de manera segura sense corrompre la informació, respectant les propietats **ACID** (Atomicitat, Consistència, Aïllament i Durabilitat).
+* **Seguretat i control d'accés**: Defineix qui pot realitzar quines operacions (permisos de lectura, escriptura, modificació) mitjançant rols i usuaris.
+* **Recuperació davant fallades (Backup & Restore)**: Proporciona mecanismes per realitzar còpies de seguretat i restaurar l'estat d'una base de dades des d'un punt consistent si es produeix un fallada de maquinari o programari.
+* **Garantia d'Integritat**: Aplica regles de validació (com claus primàries, foranes o restriccions de tipus) automàticament.
+
+=== El Model Relacional i els seus Elements Fonamentals
+Proposat per Edgar F. Codd el 1970, el **Model Relacional** organitza la informació en estructures matemàtiques anomenades **relacions** (popularment conegudes com a **taules**).
+
+* **Relació / Taula**: Estructura bidimensional formada per files i columnes.
+* **Tupla / Fila**: Cada registre individual d'una taula. Representa una instància o element concret del món real.
+* **Atribut / Columna**: Cada propietat o característica que descriu les tuples d'una relació.
+* **Domini**: Conjunt de valors vàlids i admesos que pot prendre un atribut determinat (per exemple: enters positius, cadenes de text de 50 caràcters, dates vàlides).
+
+[DISCRETE]
+==== Tipus de Claus en el Model Relacional
+Les claus són atributs que identifiquen tuples o connecten taules entre si:
+
+* **Clau Candidata**: Conjunt mínim d'atributs d'una relació que identifica de manera única cada tupla (no hi pot haver dues tuples amb el mateix valor de clau candidata).
+* **Clau Primària (PK - Primary Key)**: És la clau candidata triada pel dissenyador per identificar de manera principal les tuples d'una taula. No pot contenir mai valors nuls (`NULL`).
+* **Clau Alternativa / Única (AK / UK - Unique Key)**: Són aquelles claus candidates que no han estat triades com a clau primària, però que continuen identificant tuples de forma única (per exemple, l'email o el DNI d'un alumne).
+* **Clau Forana (FK - Foreign Key)**: Atribut o conjunt d'atributs d'una taula que referencia la Clau Primària d'una altra taula (o de la mateixa), establint l'enllaç entre les dues relacions.
+
+[DISCRETE]
+==== Regles d'Integritat Fonamentals
+1. **Integritat d'Entitat**: Cap atribut que formi part de la Clau Primària d'una relació pot ser nul (`NULL`).
+2. **Integritat Referencial**: El valor d'una Clau Forana en una taula filla ha de coincidir obligatòriament amb un valor existent de la Clau Primària a la taula pare referenciada, o bé ser nul (`NULL`) si la relació és opcional.
+
+=== Llenguatges de Bases de Dades
+Els SGBD proporcionen llenguatges especialitzats per interactuar amb les dades (principalment l'estàndard **SQL**):
+
+* **DDL (Data Definition Language)**: Permet crear, modificar i esborrar les estructures lògiques de la base de dades (com ara taules, índexs i vistes). Comandes principals: `CREATE`, `ALTER`, `DROP`.
+* **DML (Data Manipulation Language)**: Permet consultar, inserir, actualitzar i esborrar el contingut de les taules. Comandes principals: `SELECT`, `INSERT`, `UPDATE`, `DELETE`.
+* **DCL (Data Control Language)**: Permet administrar permisos i seguretat d'accés dels usuaris. Comandes principals: `GRANT`, `REVOKE`.
+//#end::ra1_notes[]
+
+//#tag::ra2_notes[]
+== RA2. Dissenya models lògics normalitzats interpretant diagrames entitat-relació.
+
+=== Les Fases del Disseny de Bases de Dades
+El disseny d'una base de dades relacional és un procés estructurat dividit en tres fases principals:
+
+1. **Disseny Conceptual**: Es descriuen els requisits d'informació de l'organització d'una manera independent de quin SGBD o tecnologia s'utilitzarà. El resultat és un **Diagrama Entitat-Relació (E/R)** o **Crow's Foot**.
+2. **Disseny Lògic**: Es transforma el model conceptual en l'esquema lògic propi d'un model de base de dades concret (en el nostre cas, el **Model Relacional** en forma de taules, claus i restriccions). En aquesta fase s'aplica el procés de **Normalització** per eliminar redundàncies.
+3. **Disseny Físic**: S'adapta l'esquema lògic al SGBD específic on s'implementarà (com MariaDB o PostgreSQL), definint tipus de dades físics, estructures de fitxers, índexs de rendiment i paràmetres d'emmagatzematge.
+
+=== Modelat Entitat-Relació (E/R) i Notació Crow's Foot
+En el model conceptual s'utilitzen els conceptes següents:
+
+* **Entitat**: Objecte o concepte del món real sobre el qual es vol emmagatzemar informació (ex: `ALUMNE`, `CURS`, `COMANDA`).
+  ** **Entitat Forta**: Té existència pròpia i es pot identificar de forma única pels seus propis atributs.
+  ** **Entitat Feble**: Depèn de l'existència d'una altra entitat pare per poder identificar-se o existir.
+* **Atribut**: Propietat o característica que descriu una entitat (ex: `nom`, `data_naixement`, `preu`).
+* **Relació**: Associació o enllaç entre dues o més entitats (ex: un `ALUMNE` realitza una `INSCRIPCIO` en una `EDICIO`).
+
+[DISCRETE]
+==== Cardinalitats i Notació Crow's Foot (Patetes de Gall)
+La cardinalitat indica quantes instàncies d'una entitat es poden relacionar amb instàncies de l'altra entitat:
+
+* **1:1 (Un a un)**: Una instància de l'entitat A es relaciona com a màxim amb una instància de B.
+* **1:N (Un a molts)**: Una instància de l'entitat A es pot relacionar amb moltes instàncies de B, però una de B només amb una de A.
+* **M:N (Molts a molts)**: Una instància de A es pot relacionar amb moltes de B, i viceversa.
+
+En la notació **Crow's Foot** totes les relacions tenen 2 marques per identificar la *màxima* i la *mínima*:
+
+[DISCRETE]
+==== Com a màxima tenim:
+* La línia recta (`|`) indica el costat 'Un' (1).
+* La pata de gall (`}`) indica el costat 'Molts' (N o M).
+
+[DISCRETE]
+==== Com a mínima tenim:
+* El cercle (`o`) indica opcionalitat (cardinalitat mínima 0).
+* La línia vertical (`|`) indica obligatorietat (cardinalitat mínima 1).
+
+Es a dir, per indicar que un `ALUMNE` pot fer moltes `INSCRIPCIO` però que cada `INSCRIPCIO` pertany a un únic `ALUMNE` ho indiquem de la següent manera:
+
+`ALUMNE`||--o{`INSCRIPCIO` : "un alumne pot no fer cap inscripció o fer mes d'una inscripció i una inscripció pertany a un i exclusivament a un alumne"
+
+=== Regles de Transformació del Diagrama Conceptual al Model Relacional
+Per passar del diagrama conceptual (Crow's Foot) a les taules del model relacional s'apliquen regles estrictes:
+
+1. **Transformació d'Entitats**: Cada entitat del diagrama es converteix en una **taula/relació**. Els atributs simples de l'entitat passen a ser columnes de la taula, i l'identificador principal passa a ser la **Clau Primària (PK)**.
+2. **Transformació de Relacions 1:N**: S'injecta la Clau Primària de l'entitat del costat "1" com a **Clau Forana (FK)** a la taula del costat "N". Si la relació porta atributs propis, aquests també es traslladen a la taula del costat "N".
+3. **Transformació de Relacions M:N**: Es genera una **nova taula intermèdia** (anomenada **entitat associativa** o **línia**). La Clau Primària d'aquesta nova taula serà una clau composta per les PKs de les dues entitats relacionades, les quals actuen simultàniament com a **FKs** cap a les corresponents taules pare. Els atributs de la relació M:N passen a ser columnes d'aquesta nova taula.
+4. **Transformació de Relacions 1:1**: La Clau Primària d'una de les entitats s'injecta com a FK a l'altra taula (preferiblement a la que tingui participació total/obligatòria).
+
+=== Teoria de la Normalització de Bases de Dades
+
+==== Per què normalitzem? Anomalies d'un disseny no normalitzat
+La **Normalització** és el procés sistemàtic d'anàlisi i descomposició de relacions per assegurar que no continguin redundàncies i per prevenir tres tipus principals d'anomalies en el manteniment de dades:
+
+* **Anomalia d'Inserció**: Impossibilitat d'afegir certs dades a la base de dades sense haver d'inserir obligatòriament dades d'altres entitats no relacionades directament (perquè la PK no admet nuls).
+* **Anomalia de Modificació**: Quan una mateixa dada està duplicada en moltes files, si cal canviar el seu valor cal actualitzar múltiples tuples. Si una fila es descarta per error, la base de dades queda en un estat inconsistent.
+* **Anomalia d'Esborrat**: En esborrar un registre (per exemple, la baixa d'una inscripció), es perden involuntàriament dades valuoses relatives a altres entitats (com les dades personals de l'alumne o del curs).
+
+==== Dependències Funcionals (DF)
+
+Una **dependència funcional** és una relació entre atributs d'una mateixa taula. Diem que l'atribut o conjunt d'atributs X determina funcionalment a Y (es nota X -> Y) si per a cada valor de X li correspon un i només un valor de Y. En aquesta relació, X s'anomena **determinant**.
+
+Tipus de dependències funcionals:
+
+* **Dependència Total / Plena**: Y depèn de la totalitat de la clau composta X, no de cap de les seves parts.
+* **Dependència Parcial**: Y depèn només d'una part d'una clau primària composta X.
+* **Dependència Transitiva**: Y depèn d'un atribut Z no clau, el qual al seu torn depèn de la clau primària X (X -> Z -> Y).
+
+==== Tancament d'un conjunt d'atributs (+): Com trobar la Clau Candidata
+El **tancament d'un conjunt d'atributs X** (denotat com X^+^) és el conjunt de tots els atributs de la relació que poden ser determinats funcionalment per X aplicant les regles de la lògica (Axiomes d'Armstrong).
+
+**Si el tancament X^+^ conté TOTS els atributs de la taula i cap subconjunt de X ho aconsegueix, aleshores X és una Clau Candidata.**
+
+=== Les Formes Normals pas a pas (1FN, 2FN, 3FN i BCNF)
+
+==== 1FN (Primera Forma Normal)
+Una relació està en **1FN** si:
+
+1. Tots els seus atributs tenen valors **atòmics** (simples, indivisibles en cada cel·la).
+2. No hi ha grups repetitius ni columnes amb llistes de valors.
+3. Existeix una Clau Primària clarament definida.
+
+==== 2FN (Segona Forma Normal)
+Una relació està en **2FN** si:
+
+1. Compleix la **1FN**.
+2. **No existeixen dependències parcials**: cap atribut no clau depèn de només una part de la clau primària composta.
+*(Nota: Si la Clau Primària és simple -d'un sol atribut-, la 2FN es compleix automàticament).*
+
+==== 3FN (Tercera Forma Normal)
+Una relació està en **3FN** si:
+
+1. Compleix la **2FN**.
+2. **No existeixen dependències transitives**: cap atribut no clau depèn d'un altre atribut no clau. Tots els atributs no clau depenen **únicament i directa de la Clau Primària**.
+
+==== BCNF / FNBC (Forma Normal de Boyce-Codd)
+Una relació està en **BCNF** (una versió més estricta de la 3FN) si:
+
+1. Compleix la **3FN**.
+2. Per a qualsevol dependència funcional no trivial X -> Y, el determinant X **és necessàriament una clau candidata o superclau** de la relació.
+
+=== Exemple Pràctic d'Aplicació i Desenvolupament (Plantilla Oficial de Referència)
+
+A continuació es mostra un exemple real complet seguint exactament la sintaxi i el format de la línia de treball d'apunts:
+
+==== Model Relacional
+
+Sense normalitzar, ens trobem amb una única relació anomenada `INSCRIPCIO`:
+
+[source,text]
+----
+INSCRIPCIO_BRUTA(
+id_alumne,
+nom_alumne,
+email_alumne,
+id_edicio,
+data_inici_edicio,
+id_curs,
+nom_curs,
+preu_base,
+id_professor,
+nom_professor,
+data_inscripcio,
+import_aplicat
+)
+----
+
+A la taula `INSCRIPCIO_BRUTA`, l'única clau candidata existent és la clau composta `(id_alumne, id_edicio)`.
+
+Una clau candidata és el conjunt mínim d'atributs capaç de determinar funcionalment la totalitat dels atributs de la relació.
+
+*Demostració pel tancament (+):*
+[source,text]
+----
+(id_alumne, id_edicio)+ = {id_alumne, id_edicio, data_inscripcio, import_aplicat, nom_alumne, email_alumne, data_inici_edicio, id_curs, id_professor, nom_curs, preu_base, nom_professor}
+----
+
+*És mínima:*
+Si eliminem id_edicio, només amb id_alumne únicament coneixem el nom i correu de l'alumne, però no quin curs realitza ni les dades de la inscripció.
+Si eliminem id_alumne, només amb id_edicio coneixem la informació de l'edició, del curs i del professor, però no quin alumne s'hi ha matriculat.
+
+*No hi ha més claus candidates:*
+Cap atribut pot determinar id_alumne ni id_edicio.
+Com que no s'indiquen claus alternatives úniques (per exemple, email_alumne no es defineix com a determinant de id_alumne), és impossible substituir cap d'aquests dos elements per formar una combinació diferent.
+
+Per tant la Clau Candidata és: `(id_alumne, id_edicio)`
+
+=== Normalització
+
+Que tingui una clau candidata mínima no vol dir que sigui una taula correcta, al normalitzar veurem quins canvis hem de fer per tindre una base de dades en BCNF.
+
+[DISCRETE]
+==== Anomalies del disseny no normalitzat
+*Anomalia d'Inserció*: No es pot registrar un alumne nou ni crear un curs/professor a la base de dades sense que s'hagin matriculat en una edició concreta, ja que la clau composta `(id_alumne, id_edicio)` no admet valors nuls (`NULL`).
+
+*Anomalia de Modificació*: Si un professor o un curs canvien de nom o preu, cal actualitzar moltes files (tantes com inscripcions hi hagi). Si una fila no s'actualitza, es genera inconsistència.
+
+*Anomalia d'Esborrat*: Si s'elimina la inscripció d'un alumne a una edició i era l'únic registrat, es perden definitivament totes les dades d'aquell alumne o d'aquella edició.
+
+==== 1FN
+
+Sorprenentment passa la 1FN, ja que tots els atributs són atòmics (cada cel·la conté un valor simple i no hi ha grups ni llistes repetides).
+
+*Esquema en 1FN:*
+[source,text]
+----
+INSCRIPCIO_BRUTA(id_alumne, nom_alumne, email_alumne, id_edicio, data_inici_edicio, id_curs, nom_curs, preu_base, id_professor, nom_professor, data_inscripcio, import_aplicat)
+PK: (id_alumne, id_edicio)
+----
+
+==== 2FN
+
+La 2FN no la supera, ja que existeixen les següents dependències funcionals no totals (parcials):
+
+.Parcials id_alumne
+[source,text]
+----
+id_alumne -> nom_alumne, email_alumne
+----
+
+.Parcials id_edicio
+[source,text]
+----
+id_edicio -> data_inici_edicio, id_curs, id_professor
+----
+
+Per superar la 2FN hem d'eliminar les dependències parcials, separem els atributs que depenen únicament de `id_alumne` i els que depenen únicament de `id_edicio`, generant les taules `ALUMNE`, `EDICIO_TEMPORAL` i la taula d'inscripció associativa `INSCRIPCIO`.
+
+.ALUMNE
+[source,text]
+----
+ALUMNE(id_alumne, nom_alumne, email_alumne)
+PK: id_alumne
+UK: email_alumne
+----
+
+.EDICIO_TEMPORAL
+[source,text]
+----
+EDICIO_TEMPORAL(id_edicio, data_inici_edicio, id_curs, nom_curs, preu_base, id_professor, nom_professor)
+PK: id_edicio
+----
+
+.INSCRIPCIO
+[source,text]
+----
+INSCRIPCIO(id_alumne, id_edicio, data_inscripcio, import_aplicat)
+PK: (id_alumne, id_edicio)
+FK: id_alumne -> ALUMNE(id_alumne)
+FK: id_edicio -> EDICIO_TEMPORAL(id_edicio)
+----
+
+==== 3FN
+
+A la taula `EDICIO_TEMPORAL` detectem dependències transitives (atributs no clau que depenen d'altres atributs no clau):
+
+.Transitives a EDICIO_TEMPORAL
+[source,text]
+----
+id_curs -> nom_curs, preu_base
+id_professor -> nom_professor
+----
+
+Per superar la 3FN, extreiem les entitats `CURS` i `PROFESSOR`, deixant únicament les seves FKs a la taula `EDICIO`:
+
+.ALUMNE
+[source,text]
+----
+ALUMNE(id_alumne, nom_alumne, email_alumne)
+PK: id_alumne
+UK: email_alumne
+----
+
+.CURS
+[source,text]
+----
+CURS(id_curs, nom_curs, preu_base)
+PK: id_curs
+----
+
+.PROFESSOR
+[source,text]
+----
+PROFESSOR(id_professor, nom_professor)
+PK: id_professor
+----
+
+.EDICIO
+[source,text]
+----
+EDICIO(id_edicio, data_inici_edicio, id_curs, id_professor)
+PK: id_edicio
+FK: id_curs -> CURS(id_curs)
+FK: id_professor -> PROFESSOR(id_professor)
+----
+
+.INSCRIPCIO
+[source,text]
+----
+INSCRIPCIO(id_alumne, id_edicio, data_inscripcio, import_aplicat)
+PK: (id_alumne, id_edicio)
+FK: id_alumne -> ALUMNE(id_alumne)
+FK: id_edicio -> EDICIO(id_edicio)
+----
+
+==== BCNF
+
+Comprovem relació per relació si tots els determinants de les dependències funcionals són claus candidates o superclaus:
+
+1. `ALUMNE`: Determinants `id_alumne` i `email_alumne` -> Ambdós són claus candidates.
+2. `CURS`: Determinant `id_curs` -> És clau candidata.
+3. `PROFESSOR`: Determinant `id_professor` -> És clau candidata.
+4. `EDICIO`: Determinant `id_edicio` -> És clau candidata.
+5. `INSCRIPCIO`: Determinant `(id_alumne, id_edicio)` -> És la clau candidata composta.
+
+Com que en totes les taules qualsevol determinant és una clau candidata, **l'esquema relacional compleix estricament la BCNF**.
+
+.Esquema relacional final en BCNF amb restriccions NOT NULL
+[source,text]
+----
+.ALUMNE
+ALUMNE(id_alumne, nom_alumne, email_alumne)
+PK: id_alumne
+UK: email_alumne
+NOT NULL: nom_alumne, email_alumne
+
+.CURS
+CURS(id_curs, nom_curs, preu_base)
+PK: id_curs
+NOT NULL: nom_curs, preu_base
+
+.PROFESSOR
+PROFESSOR(id_professor, nom_professor)
+PK: id_professor
+NOT NULL: nom_professor
+
+.EDICIO
+EDICIO(id_edicio, data_inici_edicio, id_curs, id_professor)
+PK: id_edicio
+FK: id_curs -> CURS(id_curs) NOT NULL
+FK: id_professor -> PROFESSOR(id_professor) NOT NULL
+NOT NULL: data_inici_edicio
+
+.INSCRIPCIO
+INSCRIPCIO(id_alumne, id_edicio, data_inscripcio, import_aplicat)
+PK: (id_alumne, id_edicio)
+FK: id_alumne -> ALUMNE(id_alumne) NOT NULL
+FK: id_edicio -> EDICIO(id_edicio) NOT NULL
+NOT NULL: data_inscripcio, import_aplicat
+----
+//#end::ra2_notes[]
+
+== Glossari de Termes Clau (RA1 i RA2)
+
+[glossary]
+
+Atribut:: Propietat o característica que descriu una entitat o una relació en un model de dades. En el model relacional es converteix en una columna de la taula.
+Atribut Atòmic:: Atribut que conté un valor únic i indivisible (per exemple, un número de telèfon o una data, en oposició a una llista de valors).
+BCNF / FNBC (Forma Normal de Boyce-Codd):: Forma normal estricta que exigeix que per a qualsevol dependència funcional no trivial X -> Y, el determinant X sigui necessàriament una clau candidata o superclau de la taula.
+Cardinalitat:: Especificació del nombre mínim i màxim d'instàncies d'una entitat que es poden associar amb una instància d'una altra entitat en una relació (1:1, 1:N, M:N).
+Clau Alternativa / Única (AK / UK):: Clau candidata que no ha estat seleccionada com a clau primària, però que continua identificant tuples de forma única (per exemple, l'email d'un usuari).
+Clau Candidata:: Conjunt mínim d'atributs que identifica de manera única i unívoca cada tupla o fila d'una relació.
+Clau Composta:: Clau primària o candidata formada per la combinació de dos o més atributs.
+Clau Forana (FK - Foreign Key):: Atribut o conjunt d'atributs d'una taula filla que fa referència a la Clau Primària d'una taula pare, imposant la integritat referencial.
+Clau Primària (PK - Primary Key):: Atribut o conjunt d'atributs seleccionat per identificar de manera única cada registre d'una taula. No pot contenir valors nuls (`NULL`).
+Crow's Foot (Pateta de Gall):: Notació gràfica estàndard utilitzada en els diagrames Entitat-Relació conceptuals per representar entitats, atributs i cardinalitats.
+DCL (Data Control Language):: Subconjunt del llenguatge SQL utilitzat per gestionar permisos i seguretat d'accés a la base de dades (`GRANT`, `REVOKE`).
+DDL (Data Definition Language):: Subconjunt del llenguatge SQL utilitzat per definir, alterar o suprimir les estructures físiques i lògiques de la base de dades (`CREATE`, `ALTER`, `DROP`).
+DML (Data Manipulation Language):: Subconjunt del llenguatge SQL utilitzat per consultar, inserir, modificar i esborrar les dades de les taules (`SELECT`, `INSERT`, `UPDATE`, `DELETE`).
+Dependència Funcional (DF):: Relació lògica entre atributs d'una taula on el valor d'un atribut o conjunt d'atributs (determinant X) determina de forma única el valor d'un altre atribut (Y).
+Dependència Parcial:: Dependència funcional on un atribut no clau depèn només d'una part d'una clau primària composta.
+Dependència Transitiva:: Dependència funcional on un atribut no clau depèn d'un altre atribut no clau, el qual depèn de la clau primària.
+Determinant:: Atribut o conjunt d'atributs situat a la part esquerra d'una dependència funcional (X a X -> Y) que determina el valor de Y.
+Domini:: Conjunt predefinit de valors vàlids i admesos que pot prendre un atribut concret.
+Entitat:: Concepte o objecte del món real amb existència independent sobre el qual es vol emmagatzemar informació a la base de dades.
+Entitat Associativa:: Taula creada durant la transformació d'una relació M:N per emmagatzemar els parells de claus primàries relacionats i els atributs propis del vincle.
+Entitat Feble:: Entitat que no es pot identificar de forma única pels seus propis atributs i que depèn d'una entitat pare per a la seva existència o identificació.
+1FN (Primera Forma Normal):: Nivell de normalització que requereix que tots els atributs siguin atòmics i que existeixi una clau primària definida.
+2FN (Segona Forma Normal):: Nivell de normalització que requereix estar en 1FN i no tenir cap dependència parcial respecte de la clau primària composta.
+3FN (Tercera Forma Normal):: Nivell de normalització que requereix estar en 2FN i no tenir cap dependència transitiva entre atributs no clau.
+Independència Física de Dades:: Capacitat de modificar les estructures d'emmagatzematge físic sense afectar l'esquema conceptual ni les aplicacions.
+Independència Lògica de Dades:: Capacitat de modificar l'esquema conceptual (afegir taules/columnes) sense afectar els esquemes externs (vistes) ni les aplicacions existents.
+Integritat Referencial:: Regla de negoci que garanteix que tot valor d'una clau forana ha d'existir prèviament a la clau primària de la taula referenciada.
+Model Entitat-Relació (E/R):: Model conceptual d'alt nivell utilitzat per representar la informació i les seves relacions de forma independent de la tecnologia.
+Model Relacional:: Model lògic de base de dades basat en la teoria de conjunts on la informació s'organitza en taules (relacions) compostes per files (tuples) i columnes (atributs).
+Normalització:: Procés de disseny lògic basat en regles matemàtiques per organitzar les taules d'una base de dades eliminant redundàncies i prevenint anomalies.
+Redundància:: Emmagatzematge duplicat i innecessari de les mateixes dades en múltiples llocs d'una base de dades.
+Relació / Taula:: Estructura bidimensional de dades organitzada en files i columnes.
+SGBD (Sistema Gestor de Bases de Dades):: Programari que permet crear, mantenir, administrar i controlar l'accés a una base de dades de forma segura i eficient.
+Superclau:: Qualsevol conjunt d'atributs d'una taula que identifica de manera única cada tupla (contingui o no atributs superflus).
+Tancament d'un conjunt d'atributs (+):: Conjunt de tots els atributs determinats funcionalment per un conjunt d'atributs inicial aplicant les dependències funcionals.
+Tupla / Fila:: Cada un dels registres o instàncies individuals emmagatzemats en una relació o taula.
+
+//#end:apunts[]

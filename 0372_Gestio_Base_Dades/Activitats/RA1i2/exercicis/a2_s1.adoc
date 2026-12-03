@@ -1,0 +1,186 @@
+include::/dades/docs-site/docs/modules/ROOT/RA1i2/Header.adoc[]
+
+//#tag::2_1s[]
+[discrete]
+==== Entitats, atributs i claus identificadores
+Les entitats que trobem son `PERSONA`, `ALUMNE`, `TUTOR`, `ASSIGNATURA` i `RESERVA`
+
+=== Crow's Foot
+
+[mermaid,target=2_1]
+----
+erDiagram
+    PERSONA ||--o| ALUMNE : "es"
+    PERSONA ||--o| TUTOR  : "es"
+    ALUMNE ||..O{ RESERVA : "fa una"
+    TUTOR ||..O{ RESERVA : "aten"
+    ASSIGNATURA ||..O{ RESERVA : "apareix a"
+    
+    PERSONA{
+        int id PK
+        varchar nom
+        varchar cognoms
+        varchar mail UK
+    }
+    ALUMNE{
+    }
+    TUTOR{
+        varchar modalitat_treball
+    }
+    ASSIGNATURA{
+        int codi PK
+        varchar nom
+        varchar nivell
+    }
+    RESERVA{
+        int id PK
+        date data
+        time hora_inici
+        int durada
+        varchar canal
+        varchar estat
+    }
+----
+
+`RESERVA` es una entitat associativa ja que representa una relació entre diferents entitats(`ALUMNE`,`TUTOR` i `ASSIGNATURA`) i te atributs propis.
+
+=== Transformació
+
+==== Transformació d'entitats
+
+.RESERVA
+[,TEXT]
+----
+RESERVA(id, data, hora_inici, durada, canal, estat)
+PK: id
+----
+
+.ASSIGNATURA
+[,TEXT]
+----
+ASSIGNATURA(codi, nom, nivell)
+PK: codi
+----
+
+.PERSONA
+[,text]
+----
+PERSONA(id, nom, cognoms, mail)
+PK: id
+UK: mail
+----
+
+`PERSONA` es una superclasse, amb subclasses `ALUMNE` i `TUTOR`, amb les restriccions DISJUNTA TOTAL, ja que una persona no pot ser alumne i tutor alhora, i tota persona registrada al sistema de tutories ha de ser obligatòriament un alumne o un tutor.
+
+.ALUMNE
+[,TEXT]
+----
+ALUMNE(id)
+PK: id
+FK: id > PERSONA(id)
+----
+
+.TUTOR
+[,TEXT]
+----
+TUTOR(id, modalitat_treball)
+PK: id
+FK: id > PERSONA(id)
+----
+
+==== Transformació de relacions
+
+.ALUMNE - RESERVA (1:N)
+Un alumne pot fer zero, una o moltes reserves, cada reserva correspon a un únic alumne.
+La PK d'`ALUMNE` passa a `RESERVA` com a FK. La  taula modificada queda així:
+
+[,text]
+----
+RESERVA(id, data, hora_inici, durada, canal, estat, id_alumne)
+PK: id
+FK: id_alumne > ALUMNE(id) NOT NULL
+----
+
+.TUTOR - RESERVA (1:N)
+Un tutor pot atendre a zero, una o moltes reserves, cada reserva correspon a un únic tutor.
+La PK de `TUTOR` passa a `RESERVA` com a FK. La  taula modificada queda així:
+
+[,text]
+----
+RESERVA(id, data, hora_inici, durada, canal, estat, id_alumne, id_tutor)
+PK: id
+FK: id_alumne > ALUMNE(id)
+FK: id_tutor > TUTOR(id) NOT NULL
+----
+
+.ASSIGNATURA - RESERVA (1:N)
+Una assignatura pot aparèixer a zero, una o moltes reserves, cada reserva correspon a una única assignatura.
+La PK d'`ASSIGNATURA` passa a `RESERVA` com a FK. La  taula modificada queda així:
+
+[,text]
+----
+RESERVA(id, data, hora_inici, durada, canal, estat, id_alumne, id_tutor, id_assignatura)
+PK: id
+FK: id_alumne > ALUMNE(id)
+FK: id_tutor > TUTOR(id)
+FK: id_assignatura > ASSIGNATURA(codi) NOT NULL
+----
+
+==== Model Relacional
+
+.PERSONA
+[,text]
+----
+PERSONA(id, nom, cognoms, mail)
+PK: id
+UK: mail
+----
+
+.ALUMNE
+[,TEXT]
+----
+ALUMNE(id)
+PK: id
+FK: id > PERSONA(id)
+----
+
+.TUTOR
+[,TEXT]
+----
+TUTOR(id, modalitat_treball)
+PK: id
+FK: id > PERSONA(id)
+----
+
+.ASSIGNATURA
+[,TEXT]
+----
+ASSIGNATURA(codi, nom, nivell)
+PK: codi
+----
+
+.RESERVA
+[,text]
+----
+RESERVA(id, data, hora_inici, durada, canal, estat, id_alumne, id_tutor, id_assignatura)
+PK: id
+FK: id_alumne > ALUMNE(id) NOT NULL
+FK: id_tutor > TUTOR(id) NOT NULL
+FK: id_assignatura > ASSIGNATURA(codi) NOT NULL
+----
+
+=== Normalització
+
+==== 1FN
+Passa la 1FN, ja que tots els atributs de totes les relacions son atòmics.
+
+==== 2FN
+També superem la 2FN, ja que cap relació te una PK composta.
+
+==== 3FN
+La 3FN també la superem ja que tots els atributs no clau depenen directament de la seva clau primaria sense cap dependència transitiva.
+
+==== BCNF
+Finalment ens trobem a la BCNF perquè en totes les relacions qualsevol determinant d'una dependència funcional és una clau de la taula.
+
+//#end::2_1s[]

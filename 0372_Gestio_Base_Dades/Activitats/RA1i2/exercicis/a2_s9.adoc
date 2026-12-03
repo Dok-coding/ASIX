@@ -1,0 +1,208 @@
+include::/dades/docs-site/docs/modules/ROOT/RA1i2/Header.adoc[]
+
+//#tag::2_9s[]
+
+=== Crow's Foot
+
+[mermaid, targe=2_9]
+----
+erDiagram
+    ESPECIALITAT ||..o{ METGE : te
+    PACIENT ||..o{ VISITA : realitza
+    METGE ||..o{ VISITA : aten
+    DIAGNOSTIC ||..o{ VISITA : assignat_a
+
+    ESPECIALITAT {
+        int id_especialitat PK
+        string nom
+    }
+
+    METGE {
+        int id_metge PK
+        string nom
+        string cognoms
+    }
+
+    PACIENT {
+        int id_pacient PK
+        string nom
+        string cognoms
+        string tarjeta_sanitaria UK
+    }
+
+    DIAGNOSTIC {
+        string codi_diagnostic PK
+        string nom
+    }
+
+    VISITA {
+        int id_visita PK
+        datetime data_hora
+        boolean tancada
+    }
+----
+
+=== Transformació
+
+==== Transformació d'entitats
+
+.PACIENT
+[,text]
+----
+PACIENT(id_pacient, nom, cognoms, tarjeta_sanitaria)
+PK: id_pacient
+UK: tarjeta_sanitaria
+----
+
+.METGE
+[,text]
+----
+METGE(id_metge, nom, cognoms)
+PK: id_metge
+----
+
+.ESPECIALITAT
+[,text]
+----
+ESPECIALITAT(id_especialitat, nom)
+PK: id_especialitat
+----
+
+.DIAGNOSTIC
+[,text]
+----
+DIAGNOSTIC(codi_diagnostic, nom)
+PK: codi_diagnostic
+----
+
+.VISITA
+[,text]
+----
+VISITA(id_visita, data_hora, tancada)
+PK: id_visita
+----
+
+==== Transformació de relacions
+
+.ESPECIALITAT - METGE (1:N)
+La PK `id_especialitat` s'injecta a `METGE` com a FK:
+
+.METGE
+[,text]
+----
+METGE(id_metge, id_especialitat, nom, cognoms)
+PK: id_metge
+FK: id_especialitat > ESPECIALITAT(id_especialitat)
+----
+
+.PACIENT, METGE, DIAGNOSTIC - VISITA (1:N)
+S'injecten les FKs a `VISITA`:
+
+.VISITA
+[,text]
+----
+VISITA(id_visita, id_pacient, id_metge, codi_diagnostic, data_hora, tancada)
+PK: id_visita
+FK: id_pacient > PACIENT(id_pacient)
+FK: id_metge > METGE(id_metge)
+FK: codi_diagnostic > DIAGNOSTIC(codi_diagnostic)
+----
+
+==== Model Relacional
+
+.PACIENT
+[,text]
+----
+PACIENT(id_pacient, nom, cognoms, tarjeta_sanitaria)
+PK: id_pacient
+UK: tarjeta_sanitaria
+----
+
+.METGE
+[,text]
+----
+METGE(id_metge, id_especialitat, nom, cognoms)
+PK: id_metge
+FK: id_especialitat > ESPECIALITAT(id_especialitat)
+----
+
+.ESPECIALITAT
+[,text]
+----
+ESPECIALITAT(id_especialitat, nom)
+PK: id_especialitat
+----
+
+.DIAGNOSTIC
+[,text]
+----
+DIAGNOSTIC(codi_diagnostic, nom)
+PK: codi_diagnostic
+----
+
+.VISITA
+[,text]
+----
+VISITA(id_visita, id_pacient, id_metge, codi_diagnostic, data_hora, tancada)
+PK: id_visita
+FK: id_pacient > PACIENT(id_pacient)
+FK: id_metge > METGE(id_metge)
+FK: codi_diagnostic > DIAGNOSTIC(codi_diagnostic)
+----
+
+=== Normalització
+
+==== 1FN
+Tots els atributs són atòmics. Es compleix la 1FN.
+
+==== 2FN
+Totes les taules tenen clau primària simple. No hi ha dependències parcials. Es compleix la 2FN.
+
+==== 3FN
+No hi ha dependències transitives. Es compleix la 3FN.
+
+==== BCNF
+En totes les relacions resultants, tots els determinants són claus candidates. Es compleix BCNF.
+
+
+.PACIENT
+[,text]
+----
+PACIENT(id_pacient, nom, cognoms, tarjeta_sanitaria)
+PK: id_pacient
+UK: tarjeta_sanitaria
+----
+
+.METGE
+[,text]
+----
+METGE(id_metge, id_especialitat, nom, cognoms)
+PK: id_metge
+FK: id_especialitat > ESPECIALITAT(id_especialitat)
+----
+
+.ESPECIALITAT
+[,text]
+----
+ESPECIALITAT(id_especialitat, nom)
+PK: id_especialitat
+----
+
+.DIAGNOSTIC
+[,text]
+----
+DIAGNOSTIC(codi_diagnostic, nom)
+PK: codi_diagnostic
+----
+
+.VISITA
+[,text]
+----
+VISITA(id_visita, id_pacient, id_metge, codi_diagnostic, data_hora, tancada)
+PK: id_visita
+FK:id_pacient > PACIENT(id_pacient)
+FK:id_metge > METGE(codi_metge)
+FK:codi_diagnostic > DIAGNOSTIC(codi_diagnostic)
+----
+
+//#end::2_9s[]

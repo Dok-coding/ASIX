@@ -1,0 +1,52 @@
+include::/dades/docs-site/docs/modules/ROOT/pages/Header.adoc[]
+
+Una associació gestiona activitats extraescolars.
+
+1. Cada activitat pot tenir diversos grups en dies i franges diferents.
+2. Cada grup té un monitor responsable i pot rebre moltes inscripcions.
+3. Cada infant pot inscriure’s en diferents grups, però només una vegada a cada grup.
+4. El contacte principal és una persona adulta responsable de l’infant.
+{empty} +
+{empty} +
+
+== Taula Mermaid
+
+[mermaid.target-er1_1]
+----
+erDiagram
+    INSCRIPCIO }o--|| GRUP : "fa"
+    GRUP }O--|| MONITOR : "es_responsable"
+    GRUP ||--O{ ACTIVITAT : "te"
+    INSCRIPCIO }|--|| INFANT : "s'apunta"
+    INFANT ||--o{ RESPONSABLE : "es_responsable"
+
+    INSCRIPCIO {
+        int id PK
+        int id_infant PK,FK
+        int id_grup PK,FK
+    }
+    INFANT {
+        int id PK
+        int id_responsable FK
+        string nom
+    }
+    RESPONSABLE {
+        int id PK
+        string nom
+    }
+    GRUP {
+        int id PK
+        int id_activitat FK
+        int id_monitor FK
+        date data
+        time hora
+    }
+    MONITOR {
+        int id PK
+        string nom
+    }
+    ACTIVITAT {
+        int id PK
+        string nom
+    }
+----

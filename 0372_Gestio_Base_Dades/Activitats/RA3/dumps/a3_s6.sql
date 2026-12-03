@@ -1,0 +1,35 @@
+DROP DATABASE IF EXISTS `docencia_grups`;
+CREATE DATABASE `docencia_grups` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci;
+USE `docencia_grups`;
+
+DROP TABLE IF EXISTS `GRUP_PROFESSOR`;
+DROP TABLE IF EXISTS `PROFESSOR_ASSIGNATURA`;
+DROP TABLE IF EXISTS `ASSIGNATURA`;
+DROP TABLE IF EXISTS `PROFESSOR`;
+
+CREATE TABLE `PROFESSOR` (
+    `id_professor` INT AUTO_INCREMENT PRIMARY KEY,
+    `nom_professor` VARCHAR(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+CREATE TABLE `ASSIGNATURA` (
+    `id_assignatura` INT AUTO_INCREMENT PRIMARY KEY,
+    `nom_assignatura` VARCHAR(100) NOT NULL,
+    UNIQUE (`nom_assignatura`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+CREATE TABLE `PROFESSOR_ASSIGNATURA` (
+    `id_professor` INT UNSIGNED,
+    `id_assignatura` INT UNSIGNED,
+    PRIMARY KEY (`id_professor`, `id_assignatura`),
+    CONSTRAINT `fk_professor` FOREIGN KEY (`id_professor`) REFERENCES `PROFESSOR`(`id_professor`) ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT `fk_assignatura` FOREIGN KEY (`id_assignatura`) REFERENCES `ASSIGNATURA`(`id_assignatura`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+
+CREATE TABLE `GRUP_PROFESSOR` (
+    `id_grup` INT NOT NULL,
+    `id_professor` INT NOT NULL,
+    `aula` VARCHAR(30) NOT NULL,
+    PRIMARY KEY (`id_grup`, `id_professor`),
+    CONSTRAINT `fk_professor` FOREIGN KEY (`id_professor`) REFERENCES `PROFESSOR`(`id_professor`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;

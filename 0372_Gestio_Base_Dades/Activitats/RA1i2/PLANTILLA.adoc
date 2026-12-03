@@ -1,0 +1,25 @@
+include::/dades/docs-site/docs/modules/ROOT/RA1i2/Header.adoc[]
+
+//#tag::2_Xs[]
+
+=== Crow's Foot
+
+=== Transformació
+
+==== Transformació d'entitats
+
+==== Transformació de relacions
+
+==== Model Relacional
+
+=== Normalització
+
+==== 1FN
+
+==== 2FN
+
+==== 3FN
+
+==== BCNF
+
+//#end::2_Xs[]

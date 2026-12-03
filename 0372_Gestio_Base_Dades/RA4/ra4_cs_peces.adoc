@@ -1,0 +1,12 @@
+=== Base de dades `peces`
+==== Nom de les peces que es troben a Granollers
+==== Mostrar totes les dades dels enviaments amb quantitat inferior a 200 i superior a 100
+==== Mostrar el nom dels proveidors que no son de la ciutat de Granollers
+==== Colors de les peces que no es troben a granollers
+==== Llistat ordenat de forma descendet pel nom, del proveïdors
+
+==== Mostra el codi, el nom, l'estat i la ciutat de tots els proveïdors de `s`, ordenats per ciutat i nom.
+==== Mostra el codi, el nom, el color, el pes i la ciutat de totes les peces de `p` de color diferent de `NULL`.
+==== Mostra el proveïdor, la peça i la quantitat de totes les files de `sp` amb una quantitat superior a 100.
+==== Mostra el codi, el nom i el color de les peces de `p` que pertanyen a una ciutat indicada per l'usuari.
+

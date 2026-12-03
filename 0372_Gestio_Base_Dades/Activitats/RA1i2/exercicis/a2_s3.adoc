@@ -1,0 +1,106 @@
+include::/dades/docs-site/docs/modules/ROOT/RA1i2/Header.adoc[]
+
+//#tag::2_3s[]
+=== Transformació
+
+==== Transformació d'entitats
+
+.CLIENT
+[,TEXT]
+----
+CLIENT(id_client, nom, email)
+PK: id_client
+UK: email
+----
+
+.COMANDA
+[,TEXT]
+----
+COMANDA(id_comanda, data_comanda, estat)
+PK: id_comanda
+----
+
+.PRODUCTE
+[,text]
+----
+PRODUCTE(id_producte, nom, preu_actual)
+PK: id_producte
+----
+
+`LINIA_COMANDA` es una entitat associativa amb atributs propis, però sense la seva pròpia PK, per tant la transformem a les relacions
+
+==== Transformació de relacions
+
+.CLIENT - COMANDA (1:N)
+
+Sense l'enunciat, però veient el diagrama, podem deduir que un client pot fer moltes comandes, però una comanda pertany a un únic client. Per tant l'entitat `COMANDA` rep la PK de la part 1, i queda aixi:
+
+[,TEXT]
+----
+COMANDA (id_comanda, data_comanda, estat, id_client)
+PK: id_comanda
+FK: id_client > CLIENT(id_client)
+----
+
+.COMANDA - PRODUCTE (M:N)
+`LINIA_COMANDA` es el nom de la relació M:N. Que rep les dues FK i es converteix en una nova taula:
+
+[,TEXT]
+----
+LINIA_COMANDA(id_comanda, id_producte, num_linia, quantitat, preu_aplicat)
+PK: (id_comanda, num_linia)
+FK: id_comanda > COMANDA(id_comanda)
+FK: id_producte > PRODUCTE(id_producte)
+----
+
+Cap clau candidata existeix abans de les FK, amb las FK cap de les dues seria tampoc una clau candidata suficient, per tant hem creat una clau primaria composta ja que si no, un client només podria fer una comanda amb un sol producte.
+Al agafar la FK de `COMANDA` i convertir-la en la PK juntament amb num_linia, ens assegurem que un client sempre podrà fer noves comandes, ja que mai es repetira la id_comanda i el num_linia. Mentre que si combinem les dues FK, una comanda només podria tindre un producte.
+
+==== Model Relacional
+Per tant el model relacional abans de normalitzar queda:
+
+.CLIENT
+[,TEXT]
+----
+CLIENT(id_client, nom, email)
+PK: id_client
+UK: email
+----
+.COMANDA
+[,TEXT]
+----
+COMANDA (id_comanda, data_comanda, estat, id_client)
+PK: id_comanda
+FK: id_client > CLIENT(id_client) NOT NULL
+----
+.PRODUCTE
+[,text]
+----
+PRODUCTE(id_producte, nom, preu_actual)
+PK: id_producte
+----
+.LINIA_COMANDA
+[,TEXT]
+----
+LINIA_COMANDA(id_comanda, id_producte, num_linia, quantitat, preu_aplicat)
+PK: (id_comanda, num_linia)
+UK: id_producte NOT NULL
+FK: id_comanda > COMANDA(id_comanda) NOT NULL
+FK: id_producte > PRODUCTE(id_producte) NOT NULL
+----
+
+=== Normalització
+
+==== 1FN
+Superem la 1FN ja que no existeix cap atribut no atòmic a cap relació.
+
+==== 2FN
+Tenim `LINIA_COMANDA` com a única relació amb clau primaria composta, i podem verificar que tots els atributs no clau, depenen en la totalitat de la clau.
+
+==== 3FN
+Podem veure que totes les relacions compleixen les normes de la 3FN ja que no trobem cap dependència transitiva de la clau a atributs no clau
+
+==== BCNF
+Finalment sabem que som com a mínima a la Forma NOrmal de Boyce Codd ja que a totes les relacions, les dependències funcionals no trivials, tenen determinants que son clau. 
+
+//#end::a2_3s[]

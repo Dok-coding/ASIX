@@ -1,0 +1,161 @@
+include::/dades/docs-site/docs/modules/ROOT/RA1i2/Header.adoc[]
+
+//#tag::2_4s[]
+
+=== Transformació
+
+==== Transformació d'entitats
+
+.SEU
+[,TEXT]
+----
+SEU(id_seu, nom, ciutat)
+PK: id_seu
+----
+
+.EMPLEAT
+[,TEXT]
+----
+EMPLEAT(id_empleat, nom, email, data_alta)
+PK: id_empleat
+UK: email
+----
+
+.PROJECTE
+[,TEXT]
+----
+PROJECTE(id_projecte, nom, data_inici, data_fi_prevista)
+PK:id_projecte
+----
+
+A `PROJECTE` seria necessària una constraint de CHECK per revisar que la data de fi prevista no sigui anterior a la data d'inici. Al model relacional no es pot crear, una vegada estiguem al DBeaver o a mariadb ja podrem afegir el constraint, però quedaria mes o menys aixi:
+
+[,sql]
+----
+CONSTRAINT `ck_dates_valides` CHECK (data_inici <= data_fi_prevista)
+----
+_La constraint real es una mica mes llarga, ja que si la data_fi_prevista es NULL donaria error aquesta constraint i pot ser que en alguna situació no tinguem previsió._
+
+==== Transformació de relacions
+.EMPLEAT - EMPLEAT (1:N)
+Ja que necessitem identificar supervisors, i podem assumir que un supervisor pot tindre molts empleats assignats, però un empleat només pot tindre un supervisor, la solució mes fàcil es afegir una FK pròpia anomenada id_supervisor referenciant la PK id_empleat, per tant quedaria aixi:
+
+[,TEXT]
+----
+EMPLEAT(id_empleat, nom, email, data_alta, id_supervisor)
+PK: id_empleat
+FK: id_supervisor > EMPLEAT(id_empleat) NULL
+UK: email
+----
+Per entendre millor, aquí deixo una taula d'exemple per veure el resultat una vegada implementat
+
+[cols="1,1,1,1,1", options="header"]
+|===
+
+|id_empleat | nom | email | data_alta | id_supervisor
+
+| 1
+| Alex
+| alex@mail.com
+| 03-09
+| NULL (no te supervisor / es al màxim nivell de l'organització)
+
+| 2
+| Pepito
+| pepit@mail.com
+| 11-11
+| 1(el seu supervisor es Alex)
+
+| 3
+| Antonia
+| mail@mail.com
+| 10-08
+| 1(el seu supervisor també es Alex)
+
+| 4
+| Maria
+| correu@electronic.com
+| 31-12
+| 3(la seva supervisora es Antonia)
+
+|===
+
+.PROJECTE - EMPLEAT(M:N)
+La relació M:N de `PROJECTE` i `EMPLEAT` es resol amb una entitat associativa anomenada `ASSIGNACIO_PROJECTE` amb els següents atributs extra:
+[,TEXT]
+----
+ASSIGNACIO_PROJECTE(id_projecte, id_empleat, hores_previstes, rol_projecte, data_assignacio, rol_projecte)
+PK: (id_empleat, id_projecte)
+FK: id_empleat > EMPLEAT(id_empleat)
+FK: id_projecte > PROJECTE(id_projecte)
+----
+Afegim també l'apartat de rol, per poder distingir si es un empleat o un supervisor.
+
+.EMPLEAT - SEU(N:1)
+Un empleat pertany a una única seu, mentre que cada seu pot tindre molts empleats.
+Per tant la part N (`EMPLEAT`) rep la PK id_seu com a FK.
+[,text]
+----
+EMPLEAT(id_empleat, nom, email, data_alta, id_supervisor, id_seu)
+PK: id_empleat
+FK: id_supervisor > EMPLEAT(id_empleat) NULL
+FK: id_seu > SEU(id_seu)
+UK: email
+----
+
+==== Model Relacional
+
+El model relacional una vegada transformat, queda:
+
+.SEU
+[,TEXT]
+----
+SEU(id_seu, nom, ciutat)
+PK: id_seu
+----
+
+.EMPLEAT
+[,text]
+----
+EMPLEAT(id_empleat, nom, email, data_alta, id_supervisor, id_seu)
+PK: id_empleat
+FK: id_supervisor > EMPLEAT(id_empleat) NULL
+FK: id_seu > SEU(id_seu) NOT NULL
+UK: email
+----
+
+.ASSIGNACCIO_PROJECTE
+[,text]
+----
+ASSIGNACIO_PROJECTE(id_projecte, id_empleat, hores_previstes, rol_projecte, data_assignacio)
+PK: (id_empleat, id_projecte)
+FK: id_empleat > EMPLEAT(id_empleat) NOT NULL
+FK: id_projecte > PROJECTE(id_projecte) NOT NULL
+----
+
+.PROJECTE
+[,TEXT]
+----
+PROJECTE(id_projecte, nom, data_inici, data_fi_prevista)
+PK:id_projecte
+----
+
+=== Normalització
+
+==== 1FN
+
+Compleix amb la 1FN ja que totes les relacions tenen atributs que només accepten valors atòmics.
+
+==== 2FN
+
+L'unica relació amb clau composta es `ASSIGNACIO_PROJECTE`, podem veure que tots els atributs no clau, depenen de la PK completa.
+
+==== 3FN
+
+Superem la 3FN, no trobem cap dependència transitiva de la clau cap a atributs no clau a cap entitat.
+
+==== BCNF
+
+Finalment ens trobem a la BCNF perquè en totes les relacions qualsevol determinant d'una dependència funcional és una clau de la taula.
+
+//#end::2_4s[]

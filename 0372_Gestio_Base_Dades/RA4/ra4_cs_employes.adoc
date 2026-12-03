@@ -1,0 +1,7 @@
+=== Base de dades `employees`
+
+==== Mostra el número, el nom, el cognom, el gènere i la data de contractació de tots els empleats de `employees`, ordenats per cognom i nom.
+==== Mostra el codi i el nom de tots els departaments de `departments`, ordenats pel nom.
+==== Mostra el número d'empleat, el salari, la data d'inici i la data de finalització de les files de `salaries` amb un salari superior a 80.000.
+==== Mostra el número d'empleat, el títol i les dates de vigència de totes les files de `titles`, ordenades per títol.
+

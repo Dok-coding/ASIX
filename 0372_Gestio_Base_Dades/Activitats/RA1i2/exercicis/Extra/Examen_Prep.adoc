@@ -1,0 +1,175 @@
+include::/dades/docs-site/docs/modules/ROOT/pages/Header.adoc[]
+plantilla[mermaid, target="actividad_numero", format="png"]
+
+== Ordinadors A
+=== Enunciat
+
+Una empresa vol informatitzar la seva nòmina.
+
+Del resultat de l’anàlisi realitzada s’obtenen les següents informacions:
+
+* A cada empleat se li entreguen múltiples justificants de nòmina durant la seva vida
+laboral en l’empresa. Com a mínim en rep un mensualment.
+* A cada empleat se li assigna un número de matrícula en el moment de la seva
+incorporació a l’empresa i aquest és el número utilitzat a efectes interns d’identificació.
+* A més, es registren el NIF de l’empleat, nom, nombre de fills, percentatge de retenció a
+Hisenda, dades del compte corrent per ingressar la nòmina (banc, sucursal i número de
+compte) així com departaments on treballa.
+* Un empleat pot treballar en diversos departaments i en cadascun d’ells treballarà amb
+una funció diferent.
+* D’un departament es guarda el nom i cadascuna de les possibles seus (nom, adreça,
+població, telèfon, fax i Email).
+* Les dades d’un justificant de nòmina són l’ingrés total percebut per l’empleat i el
+descompte aplicat. La distinció entre dos justificants de nòmina es farà mitjançant el
+número de matrícula de l’empleat, l’exercici fiscal i el número de mes a què pertany.
+Per distingir varis justificants de nòmina d’un mateix mes s’assignarà un número
+d’ordre.
+* Cada justificant de nòmina consta de vàries línies (com a mínim una d’ingrés). Cada
+línia s’identifica per un número de línia del corresponent justificant. Una línia pot
+correspondre a un ingrés o a un descompte. En ambdós casos es guarda la quantitat
+que correspon a la línia (positiu si es tracta d’un ingrés o negatiu si es tracta d’un
+descompte); en el cas dels descomptes, es recull la base sobre la qual s’aplica i el
+percentatge que s’aplica.
+
+=== Brainstorming
+Relacions
+
+empleat |||{ nominas
+empleat |||{ cuenta_banco
+empleat |{ departaments|empleat diferentes funciones x departamento
+
+Taules
+
+empleat: matricula(id/pk), nif, nom, num fills, retencio hacienda, cuenta_banco(fk), departamento
+cuentas_banco: banco, sucursal, numero cuenta
+
+=== Taula Mermaid
+[mermaid, target="OrdinadorsA, format="png"]
+----
+erDiagram
+    TABLA ||--o{ TABLA2 : "RELACION 1N"
+    TABLA ||..|| TABLA3 : "RELACION FEBLE puntitos"
+    TABLA2 ||--|| TABLA3 : "RELACION 1:1"
+    
+    TABLA {
+        tipo nombre "clave si hay"
+    }
+    
+    TABLA2 {
+        int id PK
+    }
+    
+    TABLA3 {
+        INT ID_TABLA3 PK
+        INT ID_TABLA2 FK
+    }
+----
+
+
+
+
+
+
+== Ordinadors B
+=== Enunciat
+
+Es vol dissenyar una base de dades relacional per emmagatzemar la informació relativa als
+zoos del mon, així com les especies animals que tenen.
+* De cada zoo es coneix el nom, ciutat i país, grandària (en m2) i pressupost anual.
+* De cada espècie animal s’emmagatzema el nom comú i el científic i si es troba o no en
+perill d’extinció.
+* A més de cada animal (no espècie) que té el zoo, s’emmagatzema el seu número
+d’identificació, espècie, sexe, any de naixement i país d’origen .
+* També es vol portar el control de visitants del zoo, per cada visitant s’emmagatzema el
+seu dni, nom sencer i adreça. S’ha de tenir clar que un visitant pot anar a diferent zoos.
+* A més d’emmagatzemar tota la informació dels treballadors, es vol conèixer quin és el
+cuidador de cada animal i quins treballadors s’encarreguen del manteniment del zoo.
+(un cuidador no s’encarrega del manteniment).
+* Per últim, per indicar de forma correcta la taxonomia d’un animal, en les informacions
+que dona el zoo, a més de la especie, cal dir la família i classe a la que pertany. Tant una
+família com d’un classe a més del seu nom comú tenen un nom en llatí.
+
+
+=== Taula Mermaid
+[mermaid, target="OrdinadorsB", format="png"]
+----
+erDiagram
+
+
+    ZOO{
+    string nom PK
+    string ciutat PK
+    string pais
+    int grandaria
+    int pressupost
+    }
+    ESPECIE{
+    string nom_comu
+    string nom_cientific PK
+    bol perill
+    }
+    ANIMAL
+    {
+    int id PK
+    string especie FK
+    bol sexe
+    int naixement
+    string pais_origen
+    }
+    PERSONA{
+    int dni PK
+    string nom
+    }
+    VISITANT{
+    int dni PK, FK
+    string adreca
+    }
+/    TREBALLADOR{
+    int dni PK, FK
+    }
+    CUIDADOR {
+    
+    }
+---- 
+    
+    
+    
+== Ordinadors D
+=== Enunciat
+Una empresa vol tenir emmagatzemada la informació del harware i software, del que
+disposa:
+• Hardware: Pot ser ordinador, switch/hub, router
+• Software: Pot ser una aplicació o SO
+• Tant el Hardware com el software, s’identificaran per una referència, i tindran una
+breu descripció.
+• Del Software, es vol conneixer en quin ordinador està instal·lat i el número de llicència
+que en té.
+• Depenent del tipus de hardware, hi ha una serie característiques particulars, com que
+del switch s’ha de connéixer el nombre ports i la velocitat d’ells.
+• Sobre els ordinadors, es vol saber en quin switch i en quina boca, està conenctat.
+• Sobre els switch cal coneixer si està connectat a un altre switch o a un router, també
+s’ha de connéixer la boca on està connectat.
+
+=== Taula Mermaid
+[mermaid, target="OrdinadorsD", format="png"]
+----
+erDiagram
+    INVENTARI
+    HARDWARE{
+        id
+        descripcio
+        tipus
+    }
+    TIPUS_HARDWARE{
+        
+    }
+    SOFTWARE{
+        id
+        descripcio
+        tipus
+        pc_conectat
+        llicencia
+    }
+    
+    
+    

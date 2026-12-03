@@ -1,0 +1,193 @@
+include::/dades/docs-site/docs/modules/ROOT/RA1i2/Header.adoc[]
+
+//#tag::2_7s[]
+
+
+=== Crow's Foot
+
+[mermaid,target=2_7]
+----
+erDiagram
+    CURS ||--o{ EDICIO : programa
+    PROFESSOR ||--o{ EDICIO : responsable
+    ALUMNE ||--o{ MATRICULA : realitza
+    EDICIO ||--o{ MATRICULA : conte
+
+    CURS {
+        int id_curs PK
+        string nom
+        decimal preu_base
+    }
+
+    PROFESSOR {
+        int id_professor PK
+        string nom
+        string email UK
+    }
+
+    EDICIO {
+        int id_edicio PK
+        date data_inici
+        date data_fi
+        string aula
+        int id_curs FK
+        int id_professor FK
+    }
+
+    ALUMNE {
+        int id_alumne PK
+        string nom
+        string email UK
+    }
+
+    MATRICULA {
+        int id_alumne PK, FK
+        int id_edicio PK, FK
+        date data_matricula
+        decimal qualificacio_final
+    }
+----
+
+=== Transformació
+
+==== Transformació d'entitats
+
+.CURS
+[,TEXT]
+----
+CURS(id_curs, nom, preu_base)
+PK: id_curs
+----
+
+.PROFESSOR
+[,TEXT]
+----
+PROFESSOR(id_professor, nom, email)
+PK: id_professor
+UK: email
+----
+
+.EDICIO
+[,TEXT]
+----
+EDICIO(id_edicio, data_inici, data_fi, aula)
+PK: id_edicio
+----
+
+.ALUMNE
+[,TEXT]
+----
+ALUMNE(id_alumne, nom, email)
+PK: id_alumne
+UK: email
+----
+
+==== Transformació de relacions
+
+.CURS - EDICIO (1:N)
+Un curs pot tenir moltes edicions i cada edició pertany a un únic curs.
+Injectem `id_curs` com a FK a `EDICIO`:
+
+[,TEXT]
+----
+EDICIO(id_edicio, data_inici, data_fi, aula, id_curs)
+PK: id_edicio
+FK: id_curs > CURS(id_curs) NOT NULL
+----
+
+.PROFESSOR - EDICIO (1:N)
+Un professor pot ser responsable de moltes edicions i cada edició té un professor responsable.
+Injectem `id_professor` com a FK a `EDICIO`:
+
+[,TEXT]
+----
+EDICIO(id_edicio, data_inici, data_fi, aula, id_curs, id_professor)
+PK: id_edicio
+FK: id_curs > CURS(id_curs) NOT NULL
+FK: id_professor > PROFESSOR(id_professor) NOT NULL
+----
+
+.ALUMNE - EDICIO (M:N via MATRICULA)
+Un alumne pot matricular-se en diverses edicions i una edició pot contenir molts alumnes matriculats.
+Creem l'entitat associativa `MATRICULA`:
+
+[,TEXT]
+----
+MATRICULA(id_alumne, id_edicio, data_matricula, qualificacio_final)
+PK: (id_alumne, id_edicio)
+FK: id_alumne > ALUMNE(id_alumne) NOT NULL
+FK: id_edicio > EDICIO(id_edicio) NOT NULL
+----
+
+==== Model Relacional
+
+El model relacional final amb totes les transformacions es el següent:
+
+.CURS
+[,TEXT]
+----
+CURS(id_curs, codi, nom, hores)
+PK: id_curs
+UK: codi
+----
+
+.PROFESSOR
+[,TEXT]
+----
+PROFESSOR(id_professor, nif, nom, cognom, email)
+PK: id_professor
+UK: email
+UK: nif
+----
+
+.AULA
+[,TEXT]
+----
+AULA(id_aula, codi, capacitat)
+PK: id_aula
+UK: codi
+----
+
+.ALUMNE
+[,TEXT]
+----
+ALUMNE(id_alumne, nif, nom, cognoms, email)
+PK: id_alumne
+UK: email
+UK: nif
+----
+
+.EDICIO
+[,TEXT]
+----
+EDICIO(id_edicio, data_inici, data_fi, aula, id_curs, id_professor, id_aula)
+PK: id_edicio
+FK: id_curs > CURS(id_curs) NOT NULL
+FK: id_professor > PROFESSOR(id_professor) NOT NULL
+FK: id_aula > AULA(id_aula)
+----
+
+.MATRICULA
+[,TEXT]
+----
+MATRICULA(id_matricula, id_alumne, id_edicio, data_matricula, qualificacio_final)
+PK: id_matricula
+FK: id_alumne > ALUMNE(id_alumne) NOT NULL
+FK: id_edicio > EDICIO(id_edicio) NOT NULL
+----
+
+=== Normalització
+
+==== 1FN
+Tots els atributs de totes les entitats tenen valors atòmics, per tant, la 1FN la compleix.
+
+==== 2FN
+Tots els atributs superen els requisits de la 2FN, no tenim cap clau composta.
+
+==== 3FN
+No trobem cap dependència transitiva de la clau cap a atributs no clau a cap entitat. Superem la 3FN.
+
+==== BCNF
+Finalment la BCNF també es supera ja que a totes les relacions tots determinant de qualsevol dependència funcional no trivial és una clau candidata de la seva respectiva taula.
+
+//#end::2_7s[]

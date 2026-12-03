@@ -1,0 +1,83 @@
+include::/dades/docs-site/docs/modules/ROOT/pages/Header.adoc[]
+
+== Enunciat Centre de formació
+=== Un centre de formació ofereix cursos en diferents edicions.
+=== Una edició concreta té dates, una aula i un professor responsable.
+=== Els alumnes es poden matricular en diverses edicions.
+=== Cada matrícula pot tenir una qualificació final, però encara no en tindrà si l’edició no ha acabat.
+{empty} +
+{empty} +
+
+== Taula Mermaid
+
+[mermaid.target-er1_1]
+----
+erDiagram
+    CURS ||--o{ EDICIO : "ofereix"
+    PROFESSOR ||--o{ EDICIO : "és responsable de"
+    ALUMNE ||--o{ MATRICULA : "formalitza"
+    EDICIO ||--o{ MATRICULA : "té"
+
+    CURS {
+        int id_curs PK
+        string nom
+    }
+    PROFESSOR {
+        int id_professor PK
+        string nom
+    }
+    EDICIO {
+        int id_edicio PK
+        int id_curs FK
+        int id_professor FK
+        date data_inici
+        date data_fi
+        string aula
+    }
+    ALUMNE {
+        int id_alumne PK
+        string nom
+    }
+    MATRICULA {
+        int id_alumne PK,FK
+        int id_edicio PK,FK
+        decimal nota_final
+    }
+----
+
+== Model Relacional
+
+[%hardbreaks]
+CURS(id_curs, nom)
+PROFESSOR(id_professor, nom)
+EDICIO(id_edicio, id_curs, id_professor, data_inici, data_fi, aula)
+ALUMNE(id_alumne, nom)
+MATRICULA(id_alumne, id_edicio, nota_final(PERMET NULL))
+[%hardbreaks]
+PK CURS: id_curs
+PK PROFESSOR: id_professor
+PK EDICIO: id_edicio
+PK ALUMNE: id_alumne
+PK MATRICULA: (id_alumne, id_edicio)
+[%hardbreaks]
+FK EDICIO.id_curs > CURS
+FK EDICIO.id_professor > PROFESSOR
+FK MATRICULA.id_alumne > ALUMNE
+FK MATRICULA.id_edicio > EDICIO
+
+== Normalització
+=== Primera forma normal (1FN)
+
+- Pasa la primera forma normal ja que tots els atributs tenen valors atómics.
+
+=== Segona forma normal (2FN)
+
+- Pasa la segona forma normal ja que no existeixen dependencies parcials a MATRICULA
+
+=== Tercera forma normal (3FN)
+
+- Pasa la tercera forma normal ja que no te cap dependencia transitiva
+
+=== Forma normal de Boyce-Codd (BCNF)
+
+- Pasa la forma de Boyce-Codd

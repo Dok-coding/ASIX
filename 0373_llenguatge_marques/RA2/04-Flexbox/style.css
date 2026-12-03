@@ -37,19 +37,18 @@ h2 { margin-bottom: 4px; }
    justify-content: space-around;
    flex-basis: 31.33%;
    align-items: flex-start;
+   flex-grow: 1;
    /* TODO 5: reparteix l'espai en tres columnes iguals amb flex.
       Pista: utilitza una base aproximada del 33,333% i permet créixer.
       Recorda que les separacions també ocupen espai. */
 }
 
-@media screen and (min-width: 601px) and (max-width: 900px) {
+@media (max-width: 900px) {
    .targeta{
       justify-content: space-between;
       flex-basis: 48%;
       flex-grow: 1;
    }
-   
-   .targetes{flex-grow: 1;}
    
    /* TODO 6: escriu una media query que limiti l'amplada a 900px.
    Dins d'aquesta media query, fes que .targeta ocupi una base
@@ -59,9 +58,12 @@ h2 { margin-bottom: 4px; }
 
 }
 
-@media screen and (max-width: 600px) {
-   .targeta{
+@media (max-width: 600px) {
+   .targetes{
       flex-direction: column;
+   }
+
+   .targeta{
       flex-basis: 100%;
       flex-grow: 1;
    }

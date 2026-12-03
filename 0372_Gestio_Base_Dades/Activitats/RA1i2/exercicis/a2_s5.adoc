@@ -1,0 +1,205 @@
+include::/dades/docs-site/docs/modules/ROOT/RA1i2/Header.adoc[]
+
+//#tag::2_5s[]
+
+==== Model Relacional
+
+Sense normalitzar, ens trobem amb una única relació anomenada `INSCRIPCIO`:
+
+INSCRIPCIO_BRUTA(
+id_alumne,
+nom_alumne,
+email_alumne,
+id_edicio,
+data_inici_edicio,
+id_curs,
+nom_curs,
+preu_base,
+id_professor,
+nom_professor,
+data_inscripcio,
+import_aplicat
+)
+
+A la taula `INSCRIPCIO_BRUTA`, l'única clau candidata existent és la clau composta `(id_alumne, id_edicio)`.
+
+Una clau candidata és el conjunt mínim d'atributs capaç de determinar funcionalment la totalitat dels atributs de la relació.
+
+*És mínima:*
+Si eliminem id_edicio, només amb id_alumne únicament coneixem el nom i correu de l'alumne, però no quin curs realitza ni les dades de la inscripció.
+Si eliminem id_alumne, només amb id_edicio coneixem la informació de l'edició, del curs i del professor, però no quin alumne s'hi ha matriculat.
+
+*No hi ha més claus candidates:*
+Cap atribut pot determinar id_alumne ni id_edicio.
+Com que no s'indiquen claus alternatives úniques (per exemple, email_alumne no es defineix com a determinant de id_alumne), és impossible substituir cap d'aquests dos elements per formar una combinació diferent.
+
+Per tant la Clau Candidata es: (id_alumne, id_edicio)
+
+=== Normalització
+
+Que tingui una clau candidata mínima no vol dir que sigui una taula correcta, al normalitzar veurem quins canvis hem de fer per tindre una base de dades en BCNF.
+
+[DISCRETE]
+==== Anomalies del disseny no normalitzat
+*Anomalia d'Inserció*: No es pot registrar un alumne nou ni crear un curs/professor a la base de dades sense que s'hagin matriculat en una edició concreta, ja que la clau composta `(id_alumne, id_edicio)` no admet valors nuls (`NULL`).
+
+*Anomalia de Modificació*: Si un professor o un curs canvien de nom o preu, cal actualitzar moltes files (tantes com inscripcions hi hagi). Si una fila no s'actualitza, es genera inconsistència.
+
+*Anomalia d'Esborrat*: Si s'elimina la inscripció d'un alumne a una edició i era l'únic registrat, es perden definitivament totes les dades d'aquell alumne o d'aquella edició.
+
+
+==== 1FN
+
+Sorprenentment passa la 1FN, ja que cap dels atributs son atòmics.
+
+==== 2FN
+
+La 2FN no la supera, ja que existeixen les següents dependències funcionals no totals:
+
+.Parcials id_alumne
+[,text]
+----
+id_alumne > nom_alumne, email_alumne
+----
+
+.Parcials id_edicio
+[,text]
+----
+id_edicio > data_inici_edicio, id_curs, id_professor
+----
+
+Per superar la 2FN hem d'eliminar les dependències parcials, separem els atributs que depenen únicament de `id_alumne` i els que depenen únicament de `id_edicio`, generant les taules `ALUMNE`, `EDICIO` i la taula d'inscripció associativa `INSCRIPCIO`.
+
+
+.ALUMNE
+[,text]
+----
+ALUMNE(id_alumne, nom_alumne, email_alumne)
+PK: id_alumne
+UK: email_alumne
+----
+
+.EDICIO
+[,text]
+----
+EDICIO(id_edicio, data_inici_edicio, id_curs, nom_curs, preu_base, id_professor, nom_professor)
+PK: id_edicio
+----
+
+.INSCRIPCIO
+[,text]
+----
+INSCRIPCIO(id_alumne, id_edicio, data_inscripcio, import_aplicat)
+PK: (id_alumne, id_edicio)
+FK: id_alumne -> ALUMNE(id_alumne)
+FK: id_edicio -> EDICIO(id_edicio)
+----
+
+==== 3FN
+
+Dependències transitives detectades a `EDICIO`:
+
+id_curs > nom_curs, preu_base (mitjançant id_edicio -> id_curs)
+
+id_professor > nom_professor (mitjançant id_edicio -> id_professor)
+
+.ALUMNE
+[,TEXT]
+----
+ALUMNE(id_alumne, nom_alumne, email_alumne)
+PK: id_alumne
+UK: email_alumne
+----
+
+.CURS
+[,TEXT]
+----
+CURS(id_curs, nom_curs, preu_base)
+PK: id_curs
+----
+
+.PROFESSOR
+[,TEXT]
+----
+PROFESSOR(id_professor, nom_professor)
+PK: id_professor
+----
+
+.EDICIO
+[,TEXT]
+----
+EDICIO(id_edicio, data_inici_edicio, id_curs, id_professor)
+PK: id_edicio
+FK: id_curs -> CURS(id_curs)
+FK: id_professor -> PROFESSOR(id_professor)
+----
+
+.INSCRIPCIO
+[,TEXT]
+----
+INSCRIPCIO(id_alumne, id_edicio, data_inscripcio, import_aplicat)
+PK: (id_alumne, id_edicio)
+FK: id_alumne -> ALUMNE(id_alumne)
+FK: id_edicio -> EDICIO(id_edicio)
+----
+
+==== BCNF
+
+Comprovació de determinants:
+`ALUMNE`: `id_alumne` i `email_alumne` són claus candidates.
+`CURS`: `id_curs` és clau candidata.
+`PROFESSOR`: `id_professor` és clau candidata.
+`EDICIO`: `id_edicio` és clau candidata.
+`INSCRIPCIO`: `(id_alumne, id_edicio)` és la clau candidata composta.
+
+Com que en totes les relacions qualsevol determinant d'una dependència funcional no trivial és superclau/clau candidata, l'esquema compleix BCNF.
+
+[discrete]
+==== Esquema final en BCNF amb restriccions *NOT NULL*:
+
+.ALUMNE
+[,text]
+----
+ALUMNE(id_alumne, nom_alumne, email_alumne)
+PK: id_alumne
+UK: email_alumne
+NOT NULL: nom_alumne, email_alumne
+----
+
+.CURS
+[,text]
+----
+CURS(id_curs, nom_curs, preu_base)
+PK: id_curs
+NOT NULL: nom_curs, preu_base
+----
+
+.PROFESSOR
+[,text]
+----
+PROFESSOR(id_professor, nom_professor)
+PK: id_professor
+NOT NULL: nom_professor
+----
+
+.EDICIO
+[,text]
+----
+EDICIO(id_edicio, data_inici_edicio, id_curs, id_professor)
+PK: id_edicio
+FK: id_curs -> CURS(id_curs) NOT NULL
+FK: id_professor -> PROFESSOR(id_professor) NOT NULL
+NOT NULL: data_inici_edicio
+----
+
+.INSCRIPCIO
+[,text]
+----
+INSCRIPCIO(id_alumne, id_edicio, data_inscripcio, import_aplicat)
+PK: (id_alumne, id_edicio)
+FK: id_alumne -> ALUMNE(id_alumne) NOT NULL
+FK: id_edicio -> EDICIO(id_edicio) NOT NULL
+NOT NULL: data_inscripcio, import_aplicat
+----
+
+//#end::2_5s[]

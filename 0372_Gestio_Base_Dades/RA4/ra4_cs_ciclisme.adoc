@@ -1,0 +1,11 @@
+=== Base de dades `ciclisme`
+==== Mostrar els colors dels maillots de forma ordenada
+==== Mostrar el nom de les ciutats des de on surt una etapa, sense ciutat repetides
+==== Mostrar el color del mallots que tene la paraula "rojo"
+==== Mostrar el nom dels ciclistes de l'equip "banesto"
+==== Nom dels ports amb pendent superior a 7
+==== Mostra el dorsal, el nom, l'edat i l'equip dels ciclistes de `ciclista` ordenats de major a menor edat.
+==== Mostra el nom i el director de tots els equips de `equip`, ordenats pel nom de l'equip.
+==== Mostra el codi, el tipus, el color i el premi dels mallots de `maillot` amb un premi informat.
+==== Mostra el nom, l'altitud, la categoria i el pendent dels ports de muntanya de `port`, ordenats de major a menor altitud.
+

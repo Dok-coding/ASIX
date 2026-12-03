@@ -1,0 +1,6 @@
+=== Base de dades `imdb`
+==== Mostra el nom, l'any i la puntuació de les pel·lícules de `movies` que tenen una puntuació no nul·la, ordenades de major a menor puntuació.
+==== Mostra el nom i el cognom de les actrius de `actors` (`gender = 'F'`), ordenades per cognom i nom.
+==== Mostra l'identificador, el nom i el cognom dels directors de `directors`, ordenats pel cognom.
+==== Mostra el director, el gènere i la probabilitat de les files de `directors_genres` que tenen una probabilitat no nul·la, ordenades de major a menor probabilitat.
+

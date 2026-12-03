@@ -1,0 +1,6 @@
+=== Base de dades `coins`
+
+==== Mostra l'identificador, el valor, el pes i el tema de les monedes de `Coin` que tenen el pes informat.
+==== Mostra l'identificador de col·lecció, l'àlbum, la moneda, el preu i la qualificació de les entrades de `Collection` amb preu informat.
+==== Mostra l'identificador, la data, la tirada i la nota de les files de `Mintage` que tenen una tirada informada.
+==== Mostra l'identificador de preu, l'identificador de tirada, la qualificació i el preu de totes les files de `Price`, ordenades de major a menor preu.

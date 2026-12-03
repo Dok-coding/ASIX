@@ -1,0 +1,38 @@
+include::/dades/docs-site/docs/modules/ROOT/pages/Header.adoc[]
+plantilla[mermaid, target="actividad_numero", format="png"]
+
+== Enunciat activitat 1
+=== Plataforma de gestió de projectes i hores
+
+* Una empresa de desenvolupament de programari necessita gestionar clients, empleats, projectes, sprints, tasques, etiquetes, assignacions i registres d'hores.
+
+** Un projecte pertany a un client i té una persona responsable.
+
+** Cada projecte pot tenir diversos sprints; el número d'un sprint només és únic dins del projecte.
+
+** Una tasca pertany a un projecte i pot quedar sense sprint inicialment.
+
+** Una tasca pot estar assignada a diversos empleats, i cada empleat pot registrar hores únicament en tasques que té assignades.
+
+== Taula Mermaid
+
+[mermaid, target="MERMAID_TEMPLATE", format="png"]
+----
+erDiagram
+    TABLA ||--o{ TABLA2 : "RELACION 1N"
+    TABLA ||..|| TABLA3 : "RELACION FEBLE puntitos"
+    TABLA2 ||--|| TABLA3 : "RELACION 1:1"
+    
+    TABLA {
+        tipo nombre "clave si hay"
+    }
+    
+    TABLA2 {
+        int id PK
+    }
+    
+    TABLA3 {
+        INT ID_TABLA3 PK
+        INT ID_TABLA2 FK
+    }
+----

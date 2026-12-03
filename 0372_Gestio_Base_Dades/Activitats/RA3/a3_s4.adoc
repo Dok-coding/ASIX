@@ -1,0 +1,16 @@
+include::Header.adoc[]
+
+//#tag::3_4s[]
+
+=== Model Relacional
+
+image::a3_s4.png[]
+
+=== SQL
+
+[,sql]
+----
+include::./dumps/a3_s4.sql[]
+----
+
+//#end::3_4s[]

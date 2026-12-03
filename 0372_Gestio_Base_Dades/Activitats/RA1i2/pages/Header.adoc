@@ -1,0 +1,22 @@
+= {cicle} : {subtitle}
+:author: Alex Morcillo <alex_morcilloquinones@iescarlesvallbona.cat>
+:cicle: 0372-Gestió de bases de dades
+:subtitle: RA1 i 2
+:organization: Institut Carles Vallbona
+:pdf-theme: /dades/docs-site/pdf/0372.yml
+:revnumber: 1.0
+:revdate: {docdate}
+:doctype: book
+:toc: right
+:toclevels: 3
+:toc-title: Índex
+:sectnums:
+:source-highlighter: rouge
+:rouge-style: igorpro
+:icons: font
+:imagesdir: ../images
+:!chapter-signifier:
+:table-caption!: 
+:figure-caption: Figura
+:encoding: utf-8
+:experimental:

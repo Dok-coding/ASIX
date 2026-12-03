@@ -1,0 +1,92 @@
+include::/dades/docs-site/docs/modules/ROOT/RA1i2/Header.adoc[]
+
+//#tag::2_6s[]
+
+==== Model Relacional
+
+A la taula `DOCENCIA_BRUTA`, existeixen dues claus candidates: `(id_professor, id_grup)` i `(id_assignatura, id_grup)`.
+
+=== Normalització
+
+==== 1FN
+Tots els atributs són atòmics. Compleix la 1FN.
+
+==== 2FN
+Prenent com a PK `(id_professor, id_grup)`, detectem dependències parcials:
+
+`id_professor > nom_professor, id_assignatura`
+`id_assignatura > nom_assignatura`
+
+Separador les entitats per eliminar dependències parcials i transitives:
+
+.PROFESSOR
+[,TEXT]
+----
+PROFESSOR(id_professor, nom_professor)
+PK: id_professor
+----
+
+.ASSIGNATURA
+[,text]
+----
+ASSIGNATURA(id_assignatura, nom_assignatura)
+PK: id_assignatura
+----
+
+.PROFESSOR_ASSIGNATURA
+[,text]
+----
+PROFESSOR_ASSIGNATURA(id_professor, id_assignatura)
+PK: id_professor
+FK: id_professor > PROFESSOR(id_professor)
+FK: id_assignatura > ASSIGNATURA(id_assignatura)
+----
+
+.GRUP_PROFESSOR
+[,TEXT]
+----
+GRUP_PROFESSOR(id_grup, id_professor, aula)
+PK: (id_professor, id_grup)
+FK: id_professor > PROFESSOR(id_professor)
+----
+
+==== 3FN
+No hi ha dependències transitives a les taules resultants. Compleix la 3FN.
+
+==== BCNF
+A totes les taules resultants, tots els determinants són claus candidates. L'esquema relacional final està en BCNF.
+
+Finalment la taula normalitzada queda:
+
+.PROFESSOR
+[,TEXT]
+----
+PROFESSOR(id_professor, nom_professor)
+PK: id_professor
+----
+
+.ASSIGNATURA
+[,text]
+----
+ASSIGNATURA(id_assignatura, nom_assignatura)
+PK: id_assignatura
+----
+
+.PROFESSOR_ASSIGNATURA
+[,text]
+----
+PROFESSOR_ASSIGNATURA(id_professor, id_assignatura)
+PK: id_professor
+FK: id_professor > PROFESSOR(id_professor)
+FK: id_assignatura > ASSIGNATURA(id_assignatura)
+----
+
+.GRUP_PROFESSOR
+[,TEXT]
+----
+GRUP_PROFESSOR(id_grup, id_professor, aula)
+PK: (id_professor, id_grup)
+FK: id_professor > PROFESSOR(id_professor)
+----
+
+//#end::2_6s[]

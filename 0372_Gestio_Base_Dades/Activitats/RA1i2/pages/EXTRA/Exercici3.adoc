@@ -1,0 +1,68 @@
+== Reserva de tutories
+
+[mermaid.target-er3_1]
+----
+erDiagram
+    Alumne ||--o{ Reserva : Fa
+    Alumne {
+        string id_alumne PK
+        string nom
+        string cognoms
+        string mail 
+    }
+    
+    Reserva 
+    Reserva {
+        int data
+        int hora_inici
+        int durada
+        int canal
+        int estat
+    }
+    
+    Tutor ||--o{ Reserva : Aten
+    Tutor {
+        string id_tuor PK
+        string nom
+        string mail
+    }
+    
+    Assignatura ||--o{ Reserva : Aten
+    Assignatura {
+        string codi PK
+        string nom
+        int nivell
+    }
+----
+
+== Model relacional
+
+.ALUMNE
+[.text]
+----
+ALUMNE(id_alumne, nom, cognoms, mail)
+PK: id_alumne
+Claus candidates possibles: id_alumne, email
+----
+
+.TUTOR
+[.text]
+----
+TUTOR(id_tutor, nom, mail)
+PK: id_tutor
+Claus candidates possibles: id_tutor, mail
+----
+
+.ASSIGNATURA
+[.text]
+----
+ASSIGNATURa(codi, nom, nivell)
+PK: codi
+Claus candidates possibles: codi
+----
+
+.RESERVA
+[.text]
+----
+RESERVA(data, hora_inici, durada, canal, estat)
+----
