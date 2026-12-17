@@ -50,6 +50,9 @@ All assignments and lab reports are written in **Markdown** for easy reading dir
 
 [ ] Translate the most relevant and complex labs into English.
 
+[ ] 
+
+[ ]
 ## Contact
 
 - **GitHub:** [@Dok-coding](https://github.com/Dok-coding)

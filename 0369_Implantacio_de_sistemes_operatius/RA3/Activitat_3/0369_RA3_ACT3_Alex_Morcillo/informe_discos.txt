@@ -1,0 +1,7 @@
+=== INFORME D'OCUPACIÓ DE DISCOS (09/12/2026 15:50) ===
+
+S.ficheros     Montado en Tamaño Usados  Disp Uso%
+/dev/sda2      /             25G   7,8G   16G  34%
+
+=== COMPROVACIÓ D'ALERTES (LLINDAR: 80%) ===
+Estat correcte: cap partició supera el 80% d'ocupació.

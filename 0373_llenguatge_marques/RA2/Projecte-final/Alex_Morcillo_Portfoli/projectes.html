@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Galeria de projectes tècnics: HTML5/CSS3, administració Linux i bases de dades.">
+  <title>Projectes · Portafolis Dok</title>
+  <link rel="stylesheet" href="css/estils.css">
+</head>
+<body>
+  <header id="header-principal">
+    <div class="contenidor header-interna">
+      <div class="marca">
+        <span class="etiqueta-sistema">SYS://DOK-01</span>
+        <span class="nom-marca">Alex · Portafolis</span>
+      </div>
+      <nav aria-label="Navegació principal">
+        <a href="index.html">Inici</a>
+        <a href="projectes.html" class="actiu">Projectes</a>
+        <a href="contacte.html">Contacte</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenidor">
+    <section class="header-seccio">
+      <h1>Projectes i laboratoris</h1>
+      <p>
+        Selecció de treballs desenvolupats durant el primer curs d'<strong>ASIX</strong>, combinant desenvolupament web,
+        desplegament de sistemes i arquitectura de dades.
+      </p>
+    </section>
+
+    <!-- Galeria de 3 targetes -->
+    <section aria-label="Galeria de projectes" class="galeria-projectes">
+      <article class="targeta">
+        <figure class="targeta-figura">
+          <img src="img/proj-web.png" alt="Captura del sistema de documentació tècnica en HTML5 i CSS3">
+          <figcaption>Mòdul 0373 · Maquetació semàntica i estils modulars</figcaption>
+        </figure>
+        <div class="targeta-cos">
+          <span class="etiqueta-tech">HTML5 · CSS3 · AsciiDoc</span>
+          <h2>Sistema de Documentació Web</h2>
+          <p>
+            Estructura de plantilles web i documentació tècnica amb codi de colors per mòdul i tipografia llegible.
+          </p>
+          <a href="#projecte-1" class="enllac-targeta">Veure fitxa tècnica ↓</a>
+        </div>
+      </article>
+
+      <article class="targeta">
+        <figure class="targeta-figura">
+          <img src="img/proj-sistemes.png" alt="Entorn Linux i desplegament automatitzat en xarxa amb FOG Project">
+          <figcaption>Mòdul 0369 · Clonació i virtualització en Linux</figcaption>
+        </figure>
+        <div class="targeta-cos">
+          <span class="etiqueta-tech">Linux · FOG Project · KVM</span>
+          <h2>Desplegament i Clonació en Xarxa</h2>
+          <p>
+            Laboratori d'imatges de sistema operatiu amb arrencada PXE, gestió de volums i entorns virtualitzats.
+          </p>
+          <a href="#projecte-2" class="enllac-targeta">Veure fitxa tècnica ↓</a>
+        </div>
+      </article>
+
+      <article class="targeta">
+        <figure class="targeta-figura">
+          <img src="img/proj-xarxes-bd.png" alt="Esquema relacional MariaDB i segmentació de subxarxes VLSM">
+          <figcaption>Mòdul 0372 &amp; Xarxes · Model E-R i segmentació</figcaption>
+        </figure>
+        <div class="targeta-cos">
+          <span class="etiqueta-tech">MariaDB · SQL · Subnetting</span>
+          <h2>Arquitectura de Dades i Subxarxes</h2>
+          <p>
+            Modelatge relacional amb restriccions d'integritat en SQL integrat sobre una topologia de xarxa segmentada.
+          </p>
+          <a href="#projecte-3" class="enllac-targeta">Veure fitxa tècnica ↓</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- Seccions ampliades perquè els enllaços de les targetes tinguin destinació real -->
+    <section class="detalls-projectes">
+      <h2>Fitxes tècniques detallades</h2>
+
+      <article id="projecte-1" class="fitxa-detall">
+        <h3>01. Sistema de Documentació Web i Portafolis (HTML5 / CSS3)</h3>
+        <p>
+          Dissenyat per unificar els apunts i entregues del repositori <a href="https://github.com/Dok-coding/ASIX" target="_blank" rel="noopener noreferrer">Dok-coding/ASIX</a>.
+          Utilitza etiquetes semàntiques pures, variables CSS per mantenir coherència cromàtica i model de caixa estricte sense dependències externes.
+        </p>
+      </article>
+
+      <article id="projecte-2" class="fitxa-detall">
+        <h3>02. Desplegament Automatitzat de Sistemes amb FOG Project</h3>
+        <p>
+          Configuració d'un servidor de clonació en xarxa local per desplegar imatges de <em>Linux</em> i <em>Windows</em> sobre màquines virtuals,
+          optimitzant el particionat GPT/UEFI i la gestió d'arrencada.
+        </p>
+      </article>
+
+      <article id="projecte-3" class="fitxa-detall">
+        <h3>03. Disseny de Bases de Dades Relacionals i Segmentació VLSM</h3>
+        <p>
+          Implementació de taules normalitzades en <strong>MariaDB</strong> amb claus primàries i foranes, acompanyada d'un pla de direccionament IPv4
+          dividit per departaments per aïllar el trànsit dels servidors.
+        </p>
+      </article>
+    </section>
+
+    <!-- Taula comparativa obligatòria -->
+    <section class="caixa-contingut">
+      <h2>Comparativa tècnica dels projectes</h2>
+      <div class="taula-contenidor">
+        <table>
+          <caption>Resum de tecnologies, àmbit del cicle i estat de desenvolupament</caption>
+          <thead>
+            <tr>
+              <th>Projecte</th>
+              <th>Tecnologies principals</th>
+              <th>Mòdul ASIX</th>
+              <th>Estat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sistema de Documentació Web</td>
+              <td>HTML5, CSS3, AsciiDoc, Git</td>
+              <td>0373 · Llenguatges de Marques</td>
+              <td>En producció</td>
+            </tr>
+            <tr>
+              <td>Desplegament amb FOG Project</td>
+              <td>Linux, PXE, QEMU/KVM, Bash</td>
+              <td>0369 · Implantació de SO</td>
+              <td>Completat</td>
+            </tr>
+            <tr>
+              <td>Arquitectura SQL i Subxarxes</td>
+              <td>MariaDB, SQL, IPv4 / VLSM</td>
+              <td>0372 · Bases de Dades &amp; Xarxes</td>
+              <td>En validació</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Peça multimèdia funcional (iframe 3D / vídeo tècnic sense JS) -->
+    <section class="caixa-contingut">
+      <h2>Demostració visual i multimèdia</h2>
+      <p>
+        Integració d'una escena visual interactiva incrustada mitjançant <code>&lt;iframe&gt;</code> (estètica 3D futurista sense JavaScript propi).
+      </p>
+      <div class="multimedia-marc">
+        <iframe
+          title="Escena 3D interactiva d'estètica futurista incrustada al portafolis"
+          src="https://my.spline.design/miniroomartcopy-0d9c8e1a8f3b2c4d5e6f7a8b9c0d1e2f/"
+          loading="lazy"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <p class="nota-peu">
+        <em>Nota: Si treballes sense connexió a internet a l'aula, pots substituir aquest <code>&lt;iframe&gt;</code> per <code>&lt;video controls src="media/demo.mp4"&gt;</code>.</em>
+      </p>
+    </section>
+  </main>
+
+  <footer id="peu-pagina">
+    <div class="contenidor">
+      <p>Alex Morcillo 1r ASIX · Portafolis (HTML5 &amp; CSS3) · Dok<a href="#header-principal">Tornar a dalt ↑</a></p>
+    </div>
+  </footer>
+</body>
+</html>

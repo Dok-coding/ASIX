@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Formulari de contacte demostratiu del portafolis d'en Dok amb validacions natives HTML5.">
+  <title>Contacte · Portafolis Dok</title>
+  <link rel="stylesheet" href="css/estils.css">
+</head>
+<body>
+  <header id="header-principal">
+    <div class="contenidor header-interna">
+      <div class="marca">
+        <span class="etiqueta-sistema">SYS://DOK-01</span>
+        <span class="nom-marca">Alex · Portafolis</span>
+      </div>
+      <nav aria-label="Navegació principal">
+        <a href="index.html">Inici</a>
+        <a href="projectes.html">Projectes</a>
+        <a href="contacte.html" class="actiu">Contacte</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenidor">
+    <section class="header-seccio">
+      <h1>Canal de contacte</h1>
+      <p>
+        Formulari demostratiu amb <strong>validació nativa HTML5</strong>. No emmagatzema ni tramet dades reals;
+        utilitza dades fictícies per comprovar les restriccions dels camps.
+      </p>
+    </section>
+
+    <div class="bloc-contacte">
+      <form class="formulari-glass" action="#" method="get">
+        <fieldset>
+          <legend>Envia un missatge al terminal</legend>
+
+          <div class="camp-formulari">
+            <label for="nom">Nom o àlies *</label>
+            <input
+              type="text"
+              id="nom"
+              name="nom"
+              placeholder="Ex. Alex / Shinji Ikari"
+              minlength="3"
+              maxlength="40"
+              required>
+          </div>
+
+          <div class="camp-formulari">
+            <label for="correu">Correu electrònic *</label>
+            <input
+              type="email"
+              id="correu"
+              name="correu"
+              placeholder="usuari@domini.cat"
+              required>
+          </div>
+
+          <div class="camp-formulari">
+            <label for="motiu">Motiu de la consulta *</label>
+            <select id="motiu" name="motiu" required>
+              <option value="">-- Selecciona una opció --</option>
+              <option value="projecte">Col·laboració en projecte web / sistemes</option>
+              <option value="practiques">Informació sobre pràctiques ASIX</option>
+              <option value="disseny">Encàrrec d'il·lustració o modelatge 3D</option>
+              <option value="altres">Altres consultes tècniques</option>
+            </select>
+          </div>
+
+          <div class="camp-formulari">
+            <label for="missatge">Missatge *</label>
+            <textarea
+              id="missatge"
+              name="missatge"
+              rows="5"
+              placeholder="Descriu breument la teva proposta (mínim 15 caràcters)..."
+              minlength="15"
+              maxlength="500"
+              required></textarea>
+          </div>
+
+          <div class="camp-checkbox">
+            <input type="checkbox" id="condicions" name="condicions" required>
+            <label for="condicions">Accepto que aquest formulari és una prova acadèmica sense enviament real de dades *</label>
+          </div>
+
+          <button type="submit" class="boto-destacat">Validar i enviar →</button>
+        </fieldset>
+      </form>
+
+      <aside class="caixa-aside">
+        <h2>Dades de referència</h2>
+        <p><strong>Identificador:</strong> Alex Morcillo (ASIX · Llenguatge de Marques)</p>
+        <p><strong>Ubicació:</strong> Barcelona, Catalunya</p>
+        <p><strong>Correu:</strong> <code>alex_morcilloquinones@iescarlesvallbona.cat</code></p>
+        <p>
+          <strong>Codi obert:</strong>
+          <a href="https://github.com/Dok-coding/ASIX" target="_blank" rel="noopener noreferrer">github.com/Dok-coding/ASIX</a>
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <footer id="peu-pagina">
+    <div class="contenidor">
+      <p>Alex Morcillo 1r ASIX · Portafolis (HTML5 &amp; CSS3) · Dok</p>
+    </div>
+  </footer>
+</body>
+</html>
